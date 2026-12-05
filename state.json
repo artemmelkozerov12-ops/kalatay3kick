@@ -7278,9 +7278,17 @@
      "score": 5.286653995513916,
      "source": "горячий момент",
      "signal": "клипов зрителей: 4"
+    },
+    {
+     "a": 6270.0,
+     "b": 6420.0,
+     "peak": 6375.0,
+     "score": 5.012568950653076,
+     "source": "горячий момент",
+     "signal": "клипов зрителей: 6"
     }
    ],
-   "scanned": 1796496870.803227
+   "scanned": 1796499656.082328
   }
  },
  "used": [
@@ -27815,12 +27823,10 @@
  "flags": {
   "now3_3011": true,
   "owe": 5,
-  "taste_dirty": true,
-  "taste_dirty_users": [
-   "m1"
-  ],
+  "taste_dirty": false,
+  "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-05T19:00:14.285254+00:00",
+  "views_check": "2026-12-05T19:30:28.781309+00:00",
   "comp_day": "2026-12-05",
   "report_day": "2026-12-04",
   "owe_m1": 0,
