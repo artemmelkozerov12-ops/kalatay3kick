@@ -60,6 +60,36 @@ def register(state: State, ids: list[int], recipe: dict) -> None:
             state.posts[users.pk(who, i)] = pid
 
 
+def day_of(rec: dict, cfg: dict) -> str:
+    """Дата отправки ролика по Киеву (YYYY-MM-DD)."""
+    try:
+        return datetime.fromisoformat(rec["ts"]).astimezone(ZoneInfo(cfg["schedule"]["tz"])).strftime("%Y-%m-%d")
+    except (KeyError, ValueError):
+        return ""
+
+
+def unposted(state: State, cfg: dict, user: str, day: str) -> list[str]:
+    """Ролики пользователя за день, которые он не выложил и которые ещё в чате."""
+    rated = {f.get("pid") for f in state.feedback}  # «Выложено»/«Плохо» — эти уже убраны из чата
+    return [pid for pid, r in state.recipes.items() if r.get("to", users.OWNER) == user and day_of(r, cfg) == day
+            and not r.get("posted") and not r.get("deleted") and r.get("ids") and pid not in rated
+            and r.get("type") in ("story", "comp")]
+
+
+def clean(state: State, cfg: dict, user: str, day: str) -> tuple[int, int]:
+    """Удалить из чата невыложенные ролики за день (в базе вкуса и рецептах всё остаётся). → (роликов, сообщений)."""
+    chat = users.chats(state).get(user, "")
+    n_rec, n_msg = 0, 0
+    for pid in unposted(state, cfg, user, day):
+        r = state.recipes[pid]
+        k = telegram.delete(r.get("ids", []), chat)
+        if k:
+            n_rec += 1
+            n_msg += k
+            r["deleted"] = True
+    return n_rec, n_msg
+
+
 def pairs(files: dict, caps: list[str]) -> list:
     """Видео + подписи: 3 версии с баннером или 2 без (чистая для TikTok/Instagram + запиканная для YouTube)."""
     if "instagram" in files:

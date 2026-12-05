@@ -42,6 +42,7 @@ SCHEMA = {
         "hook2": {"type": "object", "properties": {"start": {"type": "number"}, "end": {"type": "number"},
                                                    "caption": {"type": "string"}}, "required": ["start", "end", "caption"]},
         "layout": {"type": "string", "enum": ["room", "screen"]},
+        "style": {"type": "string", "enum": ["punch", "freeze", "replay", "clean"]},
         "dark": {"type": "array", "items": {"type": "object", "properties": {
             "start": {"type": "number"}, "end": {"type": "number"}}, "required": ["start", "end"]}},
         "camera": {"type": "array", "items": {"type": "object", "properties": {
@@ -68,7 +69,9 @@ REVIEW = {
                    "caption_ok": {"type": "boolean"}, "caption_fix": {"type": "string"},
                    "panel": {"type": "array", "items": {"type": "object", "properties": {
                        "who": {"type": "string"}, "swipe_at": {"type": "number"}, "like": {"type": "boolean"},
-                       "comment": {"type": "string"}}, "required": ["who", "swipe_at", "like", "comment"]}},
+                       "share": {"type": "boolean"}, "comment": {"type": "string"}, "fix": {"type": "string"}},
+                       "required": ["who", "swipe_at", "like", "share", "comment", "fix"]}},
+                   "fix_request": {"type": "string"},
                    "score": {"type": "integer"}, "problem": {"type": "string"}},
     "required": ["clear", "has_setup", "has_punch", "ends_well", "framing_ok", "point", "taste_ok", "retell", "caption_ok", "caption_fix", "panel", "score",
                  "problem"],

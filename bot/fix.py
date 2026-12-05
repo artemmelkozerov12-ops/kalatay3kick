@@ -53,6 +53,26 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     pid = state.posts.get(users.pk(user, msg.get("reply_to") or 0))
     low = msg["text"].strip().lower()
     url = learn.URL.search(msg["text"])
+    if "удалить невыложен" in low or (low.startswith("удали") and not pid and re.search(r"\d{1,2}[./]\d{1,2}", low)):
+        telegram.use(users.chats(state).get(user, ""))
+        now = deliver._now(cfg)
+        m = re.search(r"(\d{1,2})[./](\d{1,2})", low)
+        if m:  # «удали 03.12» — сразу
+            day = f"{now.year}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+            n, k = deliver.clean(state, cfg, user, day)
+            telegram.delete([msg["id"], msg.get("ack", 0)])
+            telegram.reply(f"🗑 За {m.group(1)}.{m.group(2)}: удалил невыложенных роликов — {n}"
+                           + ("" if n else " (нечего удалять или старше 48 ч — Telegram не даёт)"))
+            return
+        from datetime import timedelta
+        days = []
+        for back, label in ((0, "Сегодня"), (1, "Вчера"), (2, "Позавчера")):
+            d = now - timedelta(days=back)
+            days.append((d.strftime("%Y-%m-%d"), f"{label} ({d:%d.%m})",
+                         len(deliver.unposted(state, cfg, user, d.strftime("%Y-%m-%d")))))
+        telegram.delete([msg["id"], msg.get("ack", 0)])
+        telegram.clean_choice(days)
+        return
     if "обучение" in low and len(low) < 20 or low in ("/learn", "/stats"):
         telegram.use(users.chats(state).get(user, ""))
         telegram.menu(learn.report(state, cfg, deliver._now(cfg).strftime("%Y-%m-%d"), user))
@@ -137,6 +157,29 @@ def _span(x, dur: float) -> dict | None:
     return {"start": a, "end": b} if 0 <= a < b <= dur + 0.5 else None
 
 
+def apply(d: dict, e: dict, dur: float) -> dict:
+    """Ответ монтажёра (Gemini) → новые параметры ролика d (что не меняли — как было)."""
+    d = dict(d)
+    for k in ("caption", "tiktok_desc", "youtube_title"):
+        if str(e.get(k) or "").strip():
+            d[k] = e[k].strip()
+    if e.get("hooks_alt"):
+        d["hooks_alt"] = e["hooks_alt"][:3]
+    hook = _span(e.get("hook"), dur)
+    if hook:
+        d["hook"] = hook
+    st = [x for x in (_span(y, dur) for y in e.get("story") or []) if x]
+    if st and st != d.get("story"):
+        d["story"], d["setup_at"], d["punch_at"] = st, None, None  # границы задал пользователь
+    if isinstance(e.get("zoom_at"), (int, float)) and 0 <= e["zoom_at"] < dur:
+        d["zoom_at"] = float(e["zoom_at"])
+    if isinstance(e.get("framing"), dict) and e["framing"].get("mode") in ("faces", "point", "wide", "close"):
+        d["framing"] = e["framing"]
+    if isinstance(e.get("camera"), list) and e["camera"]:
+        d["camera"] = e["camera"]
+    return d
+
+
 def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Http) -> str | None:
     vod = kick.find(http, cfg["channel"]["slug"], rec["vod"])
     if not vod:
@@ -158,23 +201,7 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
         prx.unlink(missing_ok=True)
         if not e:
             return None
-        for k in ("caption", "tiktok_desc", "youtube_title"):
-            if str(e.get(k) or "").strip():
-                d[k] = e[k].strip()
-        if e.get("hooks_alt"):
-            d["hooks_alt"] = e["hooks_alt"][:3]
-        hook = _span(e.get("hook"), dur)
-        if hook:
-            d["hook"] = hook
-        st = [x for x in (_span(y, dur) for y in e.get("story") or []) if x]
-        if st and st != d.get("story"):
-            d["story"], d["setup_at"], d["punch_at"] = st, None, None  # границы задал пользователь
-        if isinstance(e.get("zoom_at"), (int, float)) and 0 <= e["zoom_at"] < dur:
-            d["zoom_at"] = float(e["zoom_at"])
-        if isinstance(e.get("framing"), dict) and e["framing"].get("mode") in ("faces", "point", "wide", "close"):
-            d["framing"] = e["framing"]
-        if isinstance(e.get("camera"), list) and e["camera"]:
-            d["camera"] = e["camera"]
+        d = apply(d, e, dur)
         p = edit.plan(d, words, cfg, dur)
         if not p:
             return "⚠️ С такими границами ролик не собрать (слишком коротко) — попробуй по-другому."
@@ -182,11 +209,17 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
         if d["caption"] != rec["d"].get("caption"):
             caption = rec.get("prefix", "") + d["caption"].upper()
         base = f"fix_{vod['start']:%m%d}_{int(rec['a'])}"
-        main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=rec.get("end_text", ""),
-                           names=bool(cfg["formats"].get("names")), frame=d.get("framing"),
-                           shots=edit.shots_of(d, dur),
-                           dark=d.get("dark") if cfg["edit"].get("dark", True) else None)
         segs = edit._segments(p)
+        frame = d.get("framing")
+        lay = edit.layout(src, max(0.0, min(x for x, _ in segs)), max(y for _, y in segs)) \
+            if cfg["edit"].get("split") else None  # «вебка + игра» и в правке (раньше правка теряла раскладку)
+        if cfg["edit"].get("split") and (d.get("layout") == "screen" or lay) and \
+                (frame or {}).get("mode") not in ("wide", "close", "point"):
+            frame = {"mode": "split", "x": 0.5}
+        main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=rec.get("end_text", ""),
+                           names=bool(cfg["formats"].get("names")), frame=frame,
+                           shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, dur),
+                           dark=d.get("dark") if cfg["edit"].get("dark", True) else None, react=d.get("react"))
         exact = transcribe.words(src, cfg, "exact", a=max(0.0, min(x for x, _ in segs) - 0.5),
                                  b=max(y for _, y in segs) + 0.5)
         keep = {re.sub(r"[^\w]", "", w.lower()) for w in e.get("no_bleeps") or []}

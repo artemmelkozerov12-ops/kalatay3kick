@@ -282,10 +282,11 @@ def _follow(src: Path, a: float, b: float, cw: int, target) -> list[tuple[float,
     fps = 6
     frames = _frames(src, a, b, fps, 960, 540)
     sx = SRC_W / 960
+    talk = _talker(frames, sx, fps)  # кто говорит/орёт — по движению рта (точнее, чем примерный x от Gemini)
     want, widths = [], []
     last_face = None
     for i, g in enumerate(frames):
-        tx = target(a + i / fps)
+        tx = talk[i] if talk[i] is not None else target(a + i / fps)
         faces = [f for f in _faces(g, sx) if f[1] >= 60]  # совсем мелкие — далёкий фон или ложные
         if tx is None:
             tx = last_face if last_face is not None else SRC_W / 2
@@ -312,9 +313,12 @@ def _follow(src: Path, a: float, b: float, cw: int, target) -> list[tuple[float,
     out, cur, vel = [], w[0], 0.0
     for i, x in enumerate(w):
         err = x - cur
-        if abs(err) < 35:  # мёртвая зона: голова чуть качнулась — камера стоит
+        if abs(err) > cw * 0.55:  # заговорил другой человек далеко — быстрый перевод камеры (как сделал бы монтажёр)
+            cur, vel = x, 0.0
             err = 0.0
-        vel = 0.8 * vel + 0.2 * max(-240 / fps, min(240 / fps, err * 0.3))  # плавно, не быстрее 240 px/с
+        if abs(err) < 25:  # мёртвая зона: голова чуть качнулась — камера стоит
+            err = 0.0
+        vel = 0.6 * vel + 0.4 * max(-420 / fps, min(420 / fps, err * 0.45))  # плотно ведём нос, до 420 px/с
         cur += vel
         room = cw / 2 - widths[i] * 0.75  # лицо целиком в кадре: нос не ближе 0,75 ширины лица к краю
         if room > 0 and abs(x - cur) > room:
@@ -322,6 +326,71 @@ def _follow(src: Path, a: float, b: float, cw: int, target) -> list[tuple[float,
             vel = 0.0
         out.append((i / fps, float(min(max(0.0, cur - cw / 2), SRC_W - cw))))
     return out[::2] if len(out) > 2 else out
+
+
+def _faces_lm(g) -> list[tuple]:
+    """YuNet: [(x носа, ширина лица, x0, y0, x1, y1 рта)] в пикселях кадра g (BGR)."""
+    yn = _yunet()
+    if yn is None or g.ndim != 3:
+        return []
+    yn.setInputSize((g.shape[1], g.shape[0]))
+    _, f = yn.detect(g)
+    out = []
+    for r in f if f is not None else []:
+        mx0, mx1 = min(r[10], r[12]), max(r[10], r[12])
+        my = (r[11] + r[13]) / 2
+        pw = max(6.0, (mx1 - mx0) * 0.35)
+        out.append((float(r[8]), float(r[2]), mx0 - pw, my - r[3] * 0.12, mx1 + pw, my + r[3] * 0.18))
+    return out
+
+
+def _talker(frames, sx: float, fps: float) -> list[float | None]:
+    """Кто сейчас говорит/орёт: у каждого лица меряем, как двигается рот (кадр к кадру), сглаживаем ~1 с и берём
+    самого «говорящего», если он явно активнее остальных. → x носа (1920) на каждый кадр или None (непонятно)."""
+    import cv2
+
+    tracks: list[dict] = []  # {x, last, energy: {кадр: e}, prev: патч рта}
+    n = len(frames)
+    for i, g in enumerate(frames):
+        gray = cv2.cvtColor(g, cv2.COLOR_BGR2GRAY)
+        for x, w, x0, y0, x1, y1 in _faces_lm(g):
+            if w < 28:
+                continue
+            x0, y0 = int(max(0, x0)), int(max(0, y0))
+            x1, y1 = int(min(gray.shape[1], x1)), int(min(gray.shape[0], y1))
+            if x1 - x0 < 4 or y1 - y0 < 3:
+                continue
+            patch = cv2.resize(gray[y0:y1, x0:x1], (24, 12)).astype(np.float32)
+            patch = (patch - patch.mean()) / (patch.std() + 6)
+            tr = min((t for t in tracks if abs(t["x"] - x) < max(40, w * 0.8) and i - t["last"] <= 3),
+                     key=lambda t: abs(t["x"] - x), default=None)
+            if tr is None:
+                tr = {"x": x, "last": i, "energy": {}, "prev": None}
+                tracks.append(tr)
+            if tr["prev"] is not None and i - tr["last"] == 1:
+                tr["energy"][i] = float(np.abs(patch - tr["prev"]).mean())
+            tr["x"], tr["last"], tr["prev"] = x, i, patch
+    out: list[float | None] = [None] * n
+    k = max(3, int(fps))  # окно ~1 с
+    cur = None
+    for i in range(n):
+        sc = []
+        for t in tracks:
+            e = [t["energy"][j] for j in range(max(0, i - k), min(n, i + k + 1)) if j in t["energy"]]
+            if len(e) >= k // 2:
+                xs = t["x"]
+                sc.append((float(np.mean(e)), xs, t))
+        if not sc:
+            continue
+        sc.sort(key=lambda z: -z[0])
+        best = sc[0]
+        second = sc[1][0] if len(sc) > 1 else 0.0
+        if len(sc) == 1 or best[0] > second * 1.35:  # явно он говорит
+            cur = best[2]
+        if cur is not None:
+            near = [f for f in range(max(0, i - k), min(n, i + k + 1)) if f in cur["energy"]]
+            out[i] = cur["x"] * sx if near else None
+    return out
 
 
 def _x_expr(keys: list[tuple[float, float]], sp: float) -> str:
@@ -811,6 +880,8 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
     for src, s, t, _, _, _ in pieces:
         ins += ["-ss", f"{s:.3f}", "-t", f"{t - s:.3f}", "-i", str(src)]
     react_cam = list(react or []) if any((x[3] or {}).get("mode") == "split" for x in pieces) else []
+    if react_cam is not None and any((x[3] or {}).get("mode") == "split" for x in pieces):
+        react_cam += [tuple(x) for x in dark or []]  # злость/ор в игре — тоже вебка целиком (серым)
     if react_cam:
         react = []  # в «вебка + игра» реакция = переход на вебку целиком, а не зум
     off = 0.0
@@ -871,16 +942,23 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
     # мрачный момент: цвет уходит в серый, темнее и контрастнее, сильнее виньетка и зерно (как в эдитах «злой Вамос»)
     fc.append(f"[vc]eq=brightness='min(1,({flash})*1.1)-0.07*({dk})':eval=frame,"
               f"hue=s='1-0.97*({dk})',"
-              f"eq=contrast=1.07:saturation=1.15:gamma=0.97,unsharp=5:5:0.55,vignette=PI/6,"
+              f"eq=contrast=1.07:saturation=1.15:gamma=0.97,unsharp=5:5:0.55,"
+              f"vignette=angle='PI/6+0.5*({dk})':eval=frame,eq=contrast='1+0.25*({dk})':eval=frame,"
               f"noise=alls=3:allf=t[vg]" if dark else
               f"[vc]eq=brightness='min(1,({flash})*1.1)':eval=frame,"
               f"eq=contrast=1.07:saturation=1.15:gamma=0.97,unsharp=5:5:0.55,vignette=PI/6,noise=alls=3:allf=t[vg]")
     fy = top + fh / 2  # зумим в центр картинки с людьми
     rr = "+".join(f"min(clip((t-{a:.2f})/0.4,0,1),clip(({b:.2f}-t)/0.4,0,1))" for a, b in react or []) or "0"
-    if z0 is not None or react:
+    split_any = any((x[3] or {}).get("mode") == "split" for x in pieces)
+    # мрачный момент: медленный наезд на лицо всё время, пока длится (как в эдитах «злой Вамос»), отъезд — быстро
+    dz = "+".join(f"clip((t-{a:.2f})/{max(b - a, 0.5):.2f},0,1)*clip(({b:.2f}-t)/0.25,0,1)" for a, b in dark or []) \
+        if dark and not split_any else ""
+    if dz:
+        rr = f"({rr})+{float(e.get('dark_zoom', 0.3)) / float(e.get('react_zoom', 0.18)):.3f}*({dz})"
+    if z0 is not None or react or dz:
         pul = f"min(clip((t-{z0:.2f})/0.22,0,1),clip(({z0 + 1.6:.2f}-t)/0.35,0,1))" if z0 is not None else "0"
         # удар зума на панчлайне + плавное приближение на реакцию (кончилась реакция — камера отъезжает)
-        Z = f"(1+{float(e['zoom'])}*{pul}+{float(e.get('react_zoom', 0.18))}*min(1,{rr}))"
+        Z = f"(1+{float(e['zoom'])}*{pul}+{float(e.get('react_zoom', 0.18))}*min({3 if dz else 1},{rr}))"
         z0 = z0 if z0 is not None else -10.0
         # тряска 0,35 с сразу после удара зума (кадр уже увеличен — есть запас по краям)
         sh = f"between(t,{z0 + 0.12:.2f},{z0 + 0.47:.2f})*{int(e.get('shake', 14))}"
@@ -918,6 +996,74 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
                 "-movflags", "+faststart", "-map_metadata", "-1", str(out)], "монтаж")
     ass.unlink(missing_ok=True)
     return out
+
+
+def stylize(main: Path, style: str, tp: float | None, cfg: dict) -> dict | None:
+    """Каждый ролик — по-своему (решение автора 05.12: «не шаблонно»). На панчлайне tp (секунда готового ролика):
+    freeze — стоп-кадр 0,8 с с наездом и вспышкой (комичное замирание); replay — тот же момент ещё раз медленнее
+    и крупнее («ещё раз, но медленно»). → {cut, add, r0, sl}: в секунду cut вставлено add секунд (для replay —
+    кусок r0..cut, замедленный в sl раз) — чтобы сдвинуть пики мата; None — без стиля."""
+    if style not in ("freeze", "replay") or tp is None:
+        return None
+    total = duration(main)
+    if not 2.5 <= tp <= total - 0.6:
+        return None
+    out = main.with_name(main.stem + "_st.mp4")
+    if style == "freeze":
+        fd, cut = 0.8, tp
+        fc = (f"[0:v]trim=0:{cut:.3f},setpts=PTS-STARTPTS[a];"
+              f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS,split=2[f0][b];"
+              f"[f0]trim=end_frame=1,loop=loop={int(fd * 30)}:size=1:start=0,setpts=N/30/TB,"
+              f"scale=w='trunc({W}*(1+0.25*min(1,t/{fd}))/2)*2':h='trunc({H}*(1+0.25*min(1,t/{fd}))/2)*2':eval=frame,"
+              f"crop={W}:{H},eq=brightness='0.9*max(0,1-t/0.12)':eval=frame,hue=s=0.2,format=yuv420p[fz];"
+              f"[a][fz][b]concat=n=3:v=1:a=0[v];"
+              f"[0:a]atrim=0:{cut:.3f},asetpts=PTS-STARTPTS[aa];"
+              f"anullsrc=r=44100:cl=stereo,atrim=0:{fd},aformat=sample_rates=44100:channel_layouts=stereo[sil];"
+              f"[0:a]atrim=start={cut:.3f},asetpts=PTS-STARTPTS[ab];"
+              f"[aa][sil][ab]concat=n=3:v=0:a=1[ao]")
+        add, r0, sl = fd, tp, 1.0
+    else:
+        r0, r1 = max(0.0, tp - 1.4), min(total, tp + 1.6)
+        sl = 0.7
+        cut = r1
+        fc = (f"[0:v]trim=0:{cut:.3f},setpts=PTS-STARTPTS[a];"
+              f"[0:v]trim={r0:.3f}:{r1:.3f},setpts=(PTS-STARTPTS)/{sl},"
+              f"scale={int(W * 1.3) // 2 * 2}:{int(H * 1.3) // 2 * 2},crop={W}:{H},"
+              f"eq=brightness='0.8*max(0,1-t/0.1)':eval=frame,fps=30,format=yuv420p[r];"
+              f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS[b];"
+              f"[a][r][b]concat=n=3:v=1:a=0[v];"
+              f"[0:a]atrim=0:{cut:.3f},asetpts=PTS-STARTPTS[aa];"
+              f"[0:a]atrim={r0:.3f}:{r1:.3f},asetpts=PTS-STARTPTS,atempo={sl}[ar];"
+              f"[0:a]atrim=start={cut:.3f},asetpts=PTS-STARTPTS[ab];"
+              f"[aa][ar][ab]concat=n=3:v=0:a=1[ao]")
+        add = (r1 - r0) / sl
+    try:
+        _run(["-i", str(main), "-filter_complex", fc, "-map", "[v]", "-map", "[ao]", "-c:v", "libx264",
+              "-preset", "medium", "-crf", str(cfg["edit"]["crf"]), "-r", "30", "-c:a", "aac", "-b:a", "160k",
+              "-ar", "44100", "-movflags", "+faststart", str(out)], "стиль")
+    except Exception as ex:
+        log(f"   стиль {style} не вышел: {ex}")
+        return None
+    main.unlink(missing_ok=True)
+    out.rename(main)
+    return {"cut": cut, "add": add, "r0": r0, "sl": sl, "style": style}
+
+
+def shift_beeps(beeps: list, st: dict | None) -> list:
+    """Пики мата после вставки стиля: всё после cut — позже на add; в повторе (replay) — пики ещё раз, медленнее."""
+    if not st:
+        return beeps
+    out = []
+    for b in beeps:
+        a, e = float(b[0]), float(b[1])
+        if a >= st["cut"]:
+            out.append((a + st["add"], e + st["add"]) + tuple(b[2:]))
+        else:
+            out.append(tuple(b))
+        if st["style"] == "replay" and a >= st["r0"] and a < st["cut"]:
+            k = st["cut"]
+            out.append((k + (a - st["r0"]) / st["sl"], k + (min(e, st["cut"]) - st["r0"]) / st["sl"]) + tuple(b[2:]))
+    return sorted(out, key=lambda x: x[0])
 
 
 def curse_words(d: dict) -> list[tuple[str, float, float]]:

@@ -145,15 +145,33 @@ def _status(title: str, done: bool) -> str:
             f"(напишешь почему — удалю ролик и учту).")
 
 
-def delete(ids: list[int], chat: str = "") -> None:
-    """Удалить сообщения из чата (Telegram разрешает боту в личке в течение 48 ч)."""
+def delete(ids: list[int], chat: str = "") -> int:
+    """Удалить сообщения из чата (Telegram разрешает боту в личке в течение 48 ч). → сколько удалилось."""
+    n = 0
     for i in ids:
         if not i:
             continue
         try:
-            httpx.post(_api("deleteMessage"), data={"chat_id": chat or _chat(), "message_id": i}, timeout=30)
+            r = httpx.post(_api("deleteMessage"), data={"chat_id": chat or _chat(), "message_id": i}, timeout=30)
+            n += int(r.status_code == 200 and bool(r.json().get("ok")))
         except Exception as e:
             log(f"Telegram deleteMessage: {type(e).__name__}: {e}")
+    return n
+
+
+def clean_choice(days: list[tuple[str, str, int]]) -> int:
+    """Кнопки выбора дня для «Удалить невыложенные»: [(дата 2026-12-05, подпись, сколько роликов)]."""
+    kb = [[{"text": f"{label} — {n} шт.", "callback_data": f"clean:{d}"}] for d, label, n in days]
+    try:
+        r = httpx.post(_api("sendMessage"), data={
+            "chat_id": _chat(), "parse_mode": "HTML", "reply_markup": json.dumps({"inline_keyboard": kb}),
+            "text": "🗑 За какой день удалить <b>невыложенные</b> ролики? Выложенные (✅) не трогаю, в базе вкуса всё "
+                    "остаётся. Можно и текстом: «удали 03.12».\n<i>Telegram даёт боту удалять сообщения только "
+                    "за последние 48 часов — старше удалить не выйдет.</i>"}, timeout=30)
+        return r.json()["result"]["message_id"] if r.status_code == 200 else 0
+    except Exception as e:
+        log(f"Telegram clean_choice: {type(e).__name__}: {e}")
+        return 0
 
 
 _bad_asked: set[int] = set()  # id вопросов «почему плохо?» (чтобы ответить пользователю правильными словами)
@@ -204,7 +222,10 @@ def _on_press(q: dict) -> None:
     user = allowed.get(str((q.get("from") or {}).get("id")))
     cid = str((msg.get("chat") or {}).get("id", ""))
     if user and msg:
-        if key == "subs":
+        if key.startswith("clean:"):
+            inbox.put({"clean": key[6:], "mid": msg["message_id"], "user": user})
+            note = "Удаляю невыложенные…"
+        elif key == "subs":
             inbox.put({"subs": msg["message_id"], "user": user})
             note = "Делаю версию с субтитрами — пару минут"
         elif key == "alt":
@@ -304,7 +325,8 @@ def _poll() -> None:
             time.sleep(15)
 
 
-MENU = {"keyboard": [[{"text": "📊 Обучение"}, {"text": "🔎 Найти момент"}, {"text": "⚡ Пришли 3"}]],
+MENU = {"keyboard": [[{"text": "📊 Обучение"}, {"text": "🔎 Найти момент"}, {"text": "⚡ Пришли 3"}],
+                     [{"text": "🗑 Удалить невыложенные"}]],
         "resize_keyboard": True, "is_persistent": True}
 
 

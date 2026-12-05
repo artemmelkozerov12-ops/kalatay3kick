@@ -213,23 +213,44 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
         frame = {"mode": "split", "x": (frame or {}).get("x", 0.66)}
         log(f"   🎮 «вебка + игра»: вебка {lay['cam'] if lay else 'по умолчанию'}, "
             f"игра {lay['game'] if lay else 'весь экран'}{', вебок: ' + str(len(lay['cams'])) if lay else ''}")
-    main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
-                       names=bool(cfg["formats"].get("names")), frame=frame,
-                       shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, edit.duration(src)),
-                       words=exact, dark=d.get("dark") if cfg["edit"].get("dark", True) else None,
-                       react=d.get("react"))
-    if (frame or {}).get("mode") != "split" and (cfg["edit"].get("default_mode") == "follow" or
-                                                 (frame or {}).get("mode") in ("follow", "close", "faces")):
-        fr = edit.face_ratio(main)  # камера ведёт лицо или «висит» на пустоте?
-        if fr < float(cfg["edit"].get("face_min", 0.6)):
-            log(f"   🎥 лицо в кадре только {fr:.0%} — переделываю общим планом")
-            main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
-                               names=bool(cfg["formats"].get("names")), frame={"mode": "wide", "x": 0.5}, shots=None,
-                               words=exact, dark=d.get("dark") if cfg["edit"].get("dark", True) else None)
-        else:
-            log(f"   🎥 лицо в кадре {fr:.0%}")
+    # стиль панчлайна — каждый ролик по-своему; два одинаковых подряд не делаем
+    style = str(d.get("style") or "punch")
+    last = state.flags.get("styles", [])[-2:]
+    if len(last) == 2 and last[0] == last[1] == style:
+        style = next(x for x in ("freeze", "replay", "punch", "clean") if x != style)
+    dur = edit.duration(src)
+
+    def rend(p, caption, frame):
+        """Монтаж со всем: камера, вебка+игра, мрачные моменты, реакции, стиль панчлайна."""
+        pr = p if style == "punch" or check == "part1" else dict(p, zoom_src=None)  # удар зума — только в «punch»
+        out = edit.render(src, pr, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
+                          names=bool(cfg["formats"].get("names")), frame=frame,
+                          shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, dur),
+                          words=exact, dark=d.get("dark") if cfg["edit"].get("dark", True) else None,
+                          react=d.get("react"))
+        if (frame or {}).get("mode") != "split" and (cfg["edit"].get("default_mode") == "follow" or
+                                                     (frame or {}).get("mode") in ("follow", "close", "faces")):
+            fr = edit.face_ratio(out)  # камера ведёт лицо или «висит» на пустоте?
+            if fr < float(cfg["edit"].get("face_min", 0.6)):
+                log(f"   🎥 лицо в кадре только {fr:.0%} — переделываю общим планом")
+                frame = {"mode": "wide", "x": 0.5}
+                out = edit.render(src, pr, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
+                                  names=bool(cfg["formats"].get("names")), frame=frame, shots=None,
+                                  words=exact, dark=d.get("dark") if cfg["edit"].get("dark", True) else None,
+                                  react=d.get("react"))
+            else:
+                log(f"   🎥 лицо в кадре {fr:.0%}")
+        tp = edit.timeline_map(p, float(cfg["edit"]["speed"]))(p["zoom_src"]) if p.get("zoom_src") else None
+        sty = edit.stylize(out, style if check != "part1" else "punch", tp, cfg)
+        if sty:
+            log(f"   🎞 стиль панчлайна: {style} (+{sty['add']:.1f} с)")
+        return out, sty, frame
+
+    main, sty, frame = rend(p, caption, frame)
     rv = None
-    if check != "none":  # проверка: понятно ли без контекста, есть ли завязка и развязка
+    for attempt in range(2 if cfg["schedule"].get("improve", True) and check == "full" else 1):
+        if check == "none":
+            break
         prx = edit.proxy(main, WORK / f"{base}_main_360.mp4")
         rv = brain.review(prx)
         for _ in range(3):  # Gemini перегружена — ролик уже смонтирован, жалко выбрасывать: ещё пара попыток
@@ -240,11 +261,8 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
             brain.rest = {k: v for k, v in brain.rest.items() if v - time.monotonic() > 3600}  # короткие паузы — сброс
             rv = brain.review(prx)
         prx.unlink(missing_ok=True)
-    if check != "none" and rv is None:  # все модели заняты: без проверки не отправляем (раньше уходило как есть)
-        log("   ⏭ проверка зрителем не ответила — ролик не шлю непроверенным")
-        main.unlink(missing_ok=True)
-        return None
-    if rv:
+        if rv is None:
+            break
         if check == "part1":
             ok = rv["clear"] and rv["has_setup"] and rv["score"] >= s["min_review"] - 1
         elif cfg.get("_live"):  # эфир: свежесть важнее — понятно, есть развязка, оценка от 6
@@ -255,13 +273,52 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
                 rv["score"] >= s["min_review"]
         pn = rv.get("panel") or []
         stay = sum(1 for x in pn if float(x.get("swipe_at", 0) or 0) < 0)
-        if check != "part1" and len(pn) >= 3:
-            ok = ok and stay >= (1 if cfg.get("_live") else int(s.get("panel_min", 2)))  # досмотрели бы двое из трёх
-            log("   🧑‍🤝‍🧑 комиссия: " + "; ".join(f"{x.get('who', '')[:14]}: " + (
-                "досмотрел" if float(x.get('swipe_at', 0) or 0) < 0 else f"ушёл на {x.get('swipe_at')} с") +
-                (" 👍" if x.get("like") else "") for x in pn))
+        need = max(1, min(len(pn), int(s.get("panel_min", 3)))) if len(pn) >= 3 else 0
+        if cfg.get("_live"):
+            need = min(need, 2)
+        if check != "part1" and need:
+            ok = ok and stay >= need
+            log(f"   🧑‍🤝‍🧑 комиссия ({stay}/{len(pn)} досмотрели): " + "; ".join(
+                f"{x.get('who', '')[:10]}: " + ("досмотрел" if float(x.get('swipe_at', 0) or 0) < 0
+                                                 else f"ушёл на {x.get('swipe_at')} с") +
+                (" 👍" if x.get("like") else "") + (" ↗" if x.get("share") else "") +
+                (f" ({str(x.get('fix'))[:50]})" if x.get("fix") else "") for x in pn))
         log(f"   👀 проверка зрителем: {rv['score']}/10, понятно={rv['clear']}, завязка={rv['has_setup']}, "
             f"развязка={rv['has_punch']}, концовка={rv['ends_well']}, кадр={rv.get('framing_ok')}, суть={rv.get('point')}, вкус={rv.get('taste_ok')} | «{str(rv.get('retell', ''))[:80]}» — {rv['problem'][:90]}")
+        if ok:
+            break
+        req = str(rv.get("fix_request") or "").strip()
+        if attempt == 0 and req and rv["score"] >= s["min_review"] - 3 and rv.get("point", True):
+            # зрители сказали, что поправить, — монтажёр (Gemini) переделывает из того же куска, комиссия смотрит снова
+            log(f"   🔧 комиссия просит: «{req[:120]}» — переделываю")
+            try:
+                prx = edit.proxy(src, WORK / f"{base}_src_360.mp4")
+                cur = {k: d.get(k) for k in ("caption", "hooks_alt", "hook", "story", "zoom_at", "framing",
+                                              "tiktok_desc", "youtube_title")}
+                cur["camera"] = d.get("camera") or []
+                e = fix._ask(brain, cfg, req, cur, transcribe.as_text([w[:3] for w in exact]), dur, prx)
+                prx.unlink(missing_ok=True)
+                if e:
+                    d2 = fix.apply(d, e, dur)
+                    p2 = edit.plan(d2, [w[:3] for w in exact], cfg, dur)
+                    if p2:
+                        d.update(d2)
+                        p, segs = p2, edit._segments(p2)
+                        a_abs, b_abs = c["a"] + p["story"][0][0], c["a"] + p["story"][-1][1]
+                        text = " ".join(w for w, ws, _ in words if any(a - 0.1 <= ws <= b for a, b in segs))
+                        if d2.get("caption") and d2["caption"] != cur["caption"]:
+                            caption = fix_spelling(fix_letters(d2["caption"]), cfg).upper()
+                        main.unlink(missing_ok=True)
+                        main, sty, frame = rend(p, caption, frame)
+                        continue
+            except Exception as ex:
+                log(f"   переделка не вышла: {type(ex).__name__}: {ex}")
+        break
+    if check != "none" and rv is None:  # все модели заняты: без проверки не отправляем (раньше уходило как есть)
+        log("   ⏭ проверка зрителем не ответила — ролик не шлю непроверенным")
+        main.unlink(missing_ok=True)
+        return None
+    if rv:
         if not ok:
             main.unlink(missing_ok=True)
             return None
@@ -270,13 +327,13 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
             log(f"   ✍️ надпись не про ролик — меняю на «{fixcap}»")
             caption = fix_spelling(fix_letters(fixcap), cfg).upper()
             d["caption"] = caption
-            main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
-                               names=bool(cfg["formats"].get("names")), frame=frame,
-                               shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, edit.duration(src)),
-                               words=exact, dark=d.get("dark") if cfg["edit"].get("dark", True) else None)
+            main.unlink(missing_ok=True)
+            main, sty, frame = rend(p, caption, frame)
         d["_panel"] = rv.get("panel") or []  # комиссию — в подпись ролика (видно, что оценка работает)
+    state.flags["styles"] = (state.flags.get("styles", []) + [style])[-6:]
+    d["style"] = style
     # пик мата — точным Whisper и только по кускам, что вошли в ролик
-    beeps = edit.bleeps(p, [w[:3] for w in exact] + edit.curse_words(d), cfg)
+    beeps = edit.shift_beeps(edit.bleeps(p, [w[:3] for w in exact] + edit.curse_words(d), cfg), sty)
     prof = users.profile(state, cfg, deliver.FOR)
     files = edit.versions(main, beeps, cfg, base, prof["banner"])
     if prof.get("raw"):  # исходник без монтажа: от начала истории до конца (с запасом), как было на стриме
@@ -577,6 +634,16 @@ def tick() -> None:
             cfg["edit"]["_mark"] = cfg["edit"].get("watermark", "") if user == users.OWNER else \
                 state.members.get(user, {}).get("watermark", "")  # правки — со знаком владельца ролика
             pk = lambda mid: users.pk(user, mid)
+            if "clean" in m:  # «🗑 Удалить невыложенные» → выбран день
+                n, k = deliver.clean(state, cfg, user, m["clean"])
+                telegram.delete([m["mid"]])
+                d = m["clean"]
+                telegram.reply(f"🗑 За {d[8:10]}.{d[5:7]}: удалил невыложенных роликов — {n}"
+                               + ("" if n else " (нечего удалять или старше 48 ч — Telegram не даёт)"))
+                log(f"🗑 чистка за {d} ({user}): роликов {n}, сообщений {k}")
+                state.save()
+                push_state()
+                continue
             if "link" in m:  # «✏️ Исправить»: ответ на вопрос бота = правка того же ролика
                 if pk(m["to"]) in state.posts:
                     state.posts[pk(m["link"])] = state.posts[pk(m["to"])]
@@ -618,6 +685,8 @@ def tick() -> None:
             if "liked" in m:  # «✅ Выложено» = понравилось
                 pid = state.posts.get(pk(m["liked"]))
                 if pid:
+                    if pid in state.recipes:
+                        state.recipes[pid]["posted"] = bool(m["on"])  # для «🗑 Удалить невыложенные»
                     taste.add(state, pid, "good") if m["on"] else taste.remove(state, pid, "good")
                     if m["on"]:  # выложил — ролик из чата убираем (в базе вкуса он остаётся)
                         telegram.delete(state.recipes.get(pid, {}).get("ids", []) or [m["liked"]])
@@ -772,6 +841,7 @@ def run() -> int:
         return 0
 
     if args.vod:
+        kick.LIVE = bool(cfg["moments"].get("live"))  # чтобы проверять и на идущем эфире
         vod = next(v for v in kick.vods(http, cfg["channel"]["slug"]) if v["id"] == args.vod)
         state.vods.pop(str(vod["id"]), None)
         process(vod, http, brain, state, cfg, args.max or int(s["per_vod"]), send)
@@ -784,6 +854,15 @@ def run() -> int:
             st.update(next=0, done=False, retry1=True)
 
     CTX.update(state=state, cfg=cfg, brain=brain, http=http, send=send)
+    if send and not state.flags.get("menu_clean"):  # новая кнопка «🗑 Удалить невыложенные» — показать всем
+        for u, chat in users.chats(state).items():
+            if chat:
+                telegram.use(chat)
+                telegram.menu("🗑 Новая кнопка внизу — <b>«Удалить невыложенные»</b>: выбираешь день (сегодня / вчера / "
+                              "позавчера), и я убираю из чата ролики, которые ты не отметил «Выложено». "
+                              "Выложенные не трогаю. Текстом тоже можно: «удали 03.12».")
+        telegram.use(users.chats(state)[users.OWNER])
+        state.flags["menu_clean"] = True
     kick.LIVE = bool(cfg["moments"].get("live"))
     cfg["_others"] = learn.taken_by_others(state)  # чужие моменты — не повторять
     if cfg["channel"].get("avoid_state_urls"):
