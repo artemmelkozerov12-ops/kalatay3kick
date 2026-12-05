@@ -215,10 +215,65 @@ def playlist(vod: dict, quality: str) -> str:
     return f"{base(vod)}/{quality}/playlist.m3u8"
 
 
+def _cut_clip(url: str, a: float, b: float, out: Path) -> Path:
+    """Клип зрителей Kick: плейлист из кусков #EXT-X-BYTERANGE (несколько кусков в одном .ts). ffmpeg на таких
+    плейлистах пропускает куски — в видео дыры, картинка стоит, а звук идёт (фризы 05.12). Качаем куски сами
+    (HTTP Range), склеиваем .ts подряд и перепаковываем."""
+    import httpx
+
+    head = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                          "Chrome/130 Safari/537.36"}
+    with httpx.Client(timeout=60, headers=head, follow_redirects=True) as c:
+        text = c.get(url).text
+        segs, t, dur, rng, last_end = [], 0.0, 0.0, None, {}
+        for ln in text.splitlines():
+            ln = ln.strip()
+            if ln.startswith("#EXTINF:"):
+                dur = float(ln[8:].split(",")[0])
+            elif ln.startswith("#EXT-X-BYTERANGE:"):
+                n, _, o = ln[17:].partition("@")
+                rng = (int(n), int(o) if o else None)
+            elif ln and not ln.startswith("#"):
+                su = httpx.URL(url).join(ln)
+                if rng:
+                    o = rng[1] if rng[1] is not None else last_end.get(str(su), 0)
+                    last_end[str(su)] = o + rng[0]
+                    rng = (rng[0], o)
+                if t + dur > a - 0.5 and t < b + 0.5:
+                    segs.append((su, rng, t))
+                t += dur
+                rng = None
+        if not segs:
+            raise RuntimeError("в плейлисте клипа нет нужных кусков")
+        tmp = out.with_suffix(".ts")
+        with open(tmp, "wb") as f:
+            for su, rng, _ in segs:
+                h = {"Range": f"bytes={rng[1]}-{rng[1] + rng[0] - 1}"} if rng else {}
+                for k in range(3):
+                    try:
+                        r = c.get(su, headers=h)
+                        r.raise_for_status()
+                        break
+                    except Exception:
+                        if k == 2:
+                            raise
+                f.write(r.content)
+    t0 = segs[0][2]
+    r = subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-ss", f"{max(0.0, a - t0):.2f}", "-i", str(tmp),
+                        "-t", f"{b - a:.2f}", "-c", "copy", "-avoid_negative_ts", "make_zero", str(out)],
+                       capture_output=True, text=True, timeout=600)
+    tmp.unlink(missing_ok=True)
+    if r.returncode or not out.exists():
+        raise RuntimeError(f"не склеил клип: {r.stderr[-300:]}")
+    return out
+
+
 def cut(vod: dict, a: float, b: float, out: Path, quality: str = "1080p60") -> Path:
     """Скачать кусок записи a..b (секунды от начала) без перекодирования: только нужные HLS-сегменты."""
     if out.exists() and out.stat().st_size > 10_000:
         return out
+    if vod.get("clip_url"):  # клип зрителей: куски-диапазоны байт — ffmpeg их теряет (фриз 2–4 с каждые 10 с)
+        return _cut_clip(vod["clip_url"], a, b, out)
     r = subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-ss", f"{max(0, a):.2f}", "-i", playlist(vod, quality),
                         "-t", f"{b - a:.2f}", "-c", "copy", "-avoid_negative_ts", "make_zero", str(out)],
                        capture_output=True, text=True, timeout=900)

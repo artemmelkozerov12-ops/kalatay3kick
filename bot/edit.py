@@ -505,9 +505,9 @@ def split_geom(cfg: dict) -> tuple[int, int, int]:
     return 0, th, H - th
 
 
-def _cam_x(src: Path, s: float, t: float, cfg: dict, cw: int) -> int:
+def _cam_x(src: Path, s: float, t: float, cfg: dict, cw: int, box: list | None = None) -> int:
     """x кропа внутри окошка вебки: чтобы люди были в центре половинки с вебкой."""
-    bx, by, bw, bh = cfg["edit"].get("cam_box", [0, 0, 625, 351])
+    bx, by, bw, bh = box or cfg["edit"].get("cam_box", [0, 0, 625, 351])
     xs = []
     try:
         for g in _frames(src, s, t, max(0.3, 3 / max(t - s, 1.0)), 960, 540):
@@ -516,6 +516,191 @@ def _cam_x(src: Path, s: float, t: float, cfg: dict, cw: int) -> int:
         pass
     cx = float(np.median(xs)) if xs else bx + bw / 2
     return int(min(max(bx, cx - cw / 2), bx + bw - cw))
+
+
+_layouts: dict[tuple, dict | None] = {}
+
+
+def _line_v(st, x: int, y0: int, y1: int) -> float:
+    """Доля строк y0..y1, где в столбце x (±1) есть неподвижная граница."""
+    y0, y1 = max(0, y0), min(st.shape[0], y1)
+    if y1 - y0 < 5 or not 1 <= x < st.shape[1] - 1:
+        return 0.0
+    return float(st[y0:y1, x - 1:x + 2].max(axis=1).mean())
+
+
+def _line_h(st, y: int, x0: int, x1: int) -> float:
+    x0, x1 = max(0, x0), min(st.shape[1], x1)
+    if x1 - x0 < 5 or not 1 <= y < st.shape[0] - 1:
+        return 0.0
+    return float(st[y - 1:y + 2, x0:x1].max(axis=0).mean())
+
+
+def _pane(st, cx: int, cy: int, need: float = 0.6) -> list[int]:
+    """Окно (панель) раскладки стрима вокруг точки: ищем ближайшие неподвижные рамки во все 4 стороны.
+    Граница засчитывается, только если тянется ≥ need длины стороны (край стола/телевизора в камере — нет).
+    → [x0, y0, x1, y1] в пикселях карты st (960x540)."""
+    h, w = st.shape
+    box = [cx - 50, cy - 50, cx + 50, cy + 50]  # сначала — рамки, проходящие рядом с точкой
+    for _ in range(4):  # уточняем: длина сторон зависит от найденного окна
+        x0, y0, x1, y1 = box
+        nx0 = next((x for x in range(cx - 20, 0, -1) if _line_v(st, x, y0, y1) >= need), 0)
+        nx1 = next((x for x in range(cx + 20, w - 1) if _line_v(st, x, y0, y1) >= need), w - 1)
+        ny0 = next((y for y in range(cy - 20, 0, -1) if _line_h(st, y, nx0, nx1) >= need), 0)
+        ny1 = next((y for y in range(cy + 20, h - 1) if _line_h(st, y, nx0, nx1) >= need), h - 1)
+        nb = [nx0, ny0, nx1, ny1]
+        if nb == box:
+            break
+        box = nb
+    return box
+
+
+def layout(src: Path, a: float, b: float) -> dict | None:
+    """Где на стриме окошко вебки и где игра (раскладки у стримов разные: вебка слева сверху, справа снизу в рамке…).
+    Ищем лица (YuNet) → окно вокруг них по неподвижным рамкам; игра — самое «живое» окно вне вебки.
+    → {"cam": [x, y, w, h], "game": [x, y, w, h]} в пикселях 1920x1080, или None (обычная камера на комнату)."""
+    key = (str(src), round(a), round(b))
+    if key in _layouts:
+        return _layouts[key]
+    import cv2
+
+    res = None
+    try:
+        fr = _frames(src, a, b, max(0.5, 12 / max(b - a, 1.0)), 960, 540)[:16]
+        if len(fr) >= 4:
+            gray = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY) for f in fr]
+            ed = np.mean([cv2.Canny(g, 40, 120) > 0 for g in gray], axis=0)
+            st = ed >= 0.5  # границы, которые стоят на месте почти во всех кадрах (рамки окон раскладки)
+            mot = np.mean([cv2.absdiff(gray[i], gray[i - 1]) for i in range(1, len(gray))], axis=0)
+            yn = _yunet()
+            pts = []
+            if yn is not None:
+                yn.setInputSize((960, 540))
+                for f in fr:
+                    _, ff = yn.detect(f)
+                    pts += [(float(r[0] + r[2] / 2), float(r[1] + r[3] / 2)) for r in (ff if ff is not None else [])
+                            if r[2] >= 14]
+            cams: dict[tuple, int] = {}  # окно вебки → сколько раз в нём нашлось лицо (вебок бывает две)
+            for fx, fy in pts:
+                bx = tuple(_pane(st, int(fx), int(fy)))
+                x0, y0, x1, y1 = bx
+                area = (x1 - x0) * (y1 - y0) / (960 * 540)
+                if 0.04 <= area <= 0.45 and x1 - x0 >= 120 and y1 - y0 >= 90:
+                    def inter(k):
+                        iw = min(k[2], bx[2]) - max(k[0], bx[0])
+                        ih = min(k[3], bx[3]) - max(k[1], bx[1])
+                        small = min((k[2] - k[0]) * (k[3] - k[1]), (x1 - x0) * (y1 - y0))
+                        return max(0, iw) * max(0, ih) / max(1, small)
+                    same = next((k for k in cams if inter(k) >= 0.5), None)  # то же окно (внутренняя линия сбила)
+                    if same is None:
+                        cams[bx] = 1
+                    else:
+                        big = max(same, bx, key=lambda k: (k[2] - k[0]) * (k[3] - k[1]))
+                        cams[big] = cams.pop(same) + 1
+            cams = {k: v for k, v in cams.items() if v >= max(2, len(fr) // 4)}
+            if cams:
+                order = sorted(cams, key=lambda k: -cams[k])
+                m = mot.copy()
+                for x0, y0, x1, y1 in order:
+                    m[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4] = -1
+                best = None  # окно игры: самое большое «живое» окно раскладки вне вебок
+                for sy in range(40, 540, 60):
+                    for sx in range(40, 960, 60):
+                        if m[sy, sx] < 0:
+                            continue
+                        g = _pane(st, sx, sy)
+                        ga = (g[2] - g[0]) * (g[3] - g[1]) / (960 * 540)
+                        if not 0.12 <= ga <= 0.9:
+                            continue
+                        sub = m[g[1]:g[3], g[0]:g[2]]
+                        mv = float(sub[sub >= 0].mean()) if (sub >= 0).any() else 0.0
+                        if best is None or ga * min(1.0, mv / 3) > best[0]:
+                            best = (ga * min(1.0, mv / 3), g)
+                g0, g1, g2, g3 = best[1] if best else (0, 0, 959, 539)  # нет отдельного окна — игра на весь экран
+                # внутрь на 6 px (×2): без цветной рамки окна
+                cl = [[x0 * 2 + 12, y0 * 2 + 12, (x1 - x0) * 2 - 24, (y1 - y0) * 2 - 24] for x0, y0, x1, y1 in order]
+                res = {"cam": cl[0], "cams": cl, "game": [g0 * 2, g1 * 2, (g2 - g0) * 2, (g3 - g1) * 2]}
+    except Exception as e:
+        log(f"   раскладка стрима: {type(e).__name__}: {e}")
+    _layouts[key] = res
+    return res
+
+
+def game_crop(lay: dict | None, cfg: dict, gw_ratio: float) -> tuple[int, int, int, int]:
+    """Кроп игры для нижней половины (пропорция gw_ratio = ширина/высота): в окне игры, мимо вебки."""
+    bx, by, bw, bh = (lay or {}).get("cam") or cfg["edit"].get("cam_box", [0, 0, 625, 351])
+    gx, gy, gw, gh = (lay or {}).get("game") or [0, 0, SRC_W, SRC_H]
+    ch = gh
+    cw = int(round(ch * gw_ratio / 2) * 2)
+    if cw > gw:  # окно игры узкое — по ширине
+        cw = gw - gw % 2
+        ch = int(round(cw / gw_ratio / 2) * 2)
+    x = gx + (gw - cw) / 2
+    y = gy + (gh - ch) / 2
+    for bx, by, bw, bh in (lay or {}).get("cams") or [[bx, by, bw, bh]]:  # все вебки (их бывает две)
+        bx, by, bw, bh = bx - 14, by - 14, bw + 28, bh + 28  # с рамкой окна
+        if x < bx + bw and x + cw > bx and y < by + bh and y + ch > by:  # вебка поверх кропа — сдвигаем вбок
+            right, left = bx + bw, bx - cw
+            x = right if right + cw <= max(gx + gw, SRC_W) else max(0, left)
+    x = int(min(max(0, x), SRC_W - cw))
+    y = int(min(max(0, y), SRC_H - ch))
+    return cw, ch, x, y
+
+
+def loud_spans(src: Path, segs: list[tuple[float, float]], sp: float) -> list[tuple[float, float]]:
+    """Крик/взрыв эмоций по звуку → отрезки на таймлайне ролика (0,7–4 с). Нужны, чтобы в «вебка + игра»
+    в момент ора камера переключалась на вебку целиком, даже если Gemini это не отметила."""
+    out, off = [], 0.0
+    vals = []
+    for s, t in segs:
+        raw = subprocess.run([FF, "-v", "error", "-ss", f"{s:.2f}", "-t", f"{t - s:.2f}", "-i", str(src), "-vn",
+                              "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+        x = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
+        n = len(x) // 800
+        rms = np.sqrt((x[: n * 800].reshape(n, 800) ** 2).mean(axis=1) + 1) if n else np.zeros(0)
+        vals.append((off, rms))
+        off += (t - s) / sp
+    allr = np.concatenate([r for _, r in vals]) if vals else np.zeros(0)
+    if len(allr) < 20:
+        return []
+    thr = max(float(np.median(allr)) * 2.5, float(np.percentile(allr, 90)))
+    for o, r in vals:
+        hot = r >= thr
+        i = 0
+        while i < len(hot):
+            if not hot[i]:
+                i += 1
+                continue
+            j = i
+            while j < len(hot) and (hot[j] or hot[j:j + 4].any()):  # дырки < 0,4 с не рвут крик
+                j += 1
+            a, b = o + i * 0.1 / sp, o + j * 0.1 / sp
+            if b - a >= 0.7:
+                out.append((max(0.0, a - 0.25), b + 0.5 if b - a < 3.5 else a + 4.0))
+            i = j
+    return out
+
+
+def _active_cam(src: Path, a: float, b: float, cams: list) -> tuple[list, float | None]:
+    """Кто орёт: из нескольких вебок — та, где в этот момент больше движения, и x (1920) самого «живого» места
+    в ней (орущий машет руками/дёргается сильнее того, кто сидит у камеры). → (окно вебки, x или None)."""
+    import cv2
+
+    try:
+        fr = _frames(src, a, b, 6, 960, 540)
+        g = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.int16) for f in fr]
+        if len(g) < 2:
+            return cams[0], None
+        mv = np.mean([np.abs(g[i] - g[i - 1]) for i in range(1, len(g))], axis=0)
+        cut = lambda c: mv[c[1] // 2:(c[1] + c[3]) // 2, c[0] // 2:(c[0] + c[2]) // 2]
+        cam = max(cams, key=lambda c: float(cut(c).mean()))
+        xs = [x for f in fr[::2] for x, w in _faces(f, 2.0) if cam[0] <= x <= cam[0] + cam[2] and w >= 30]
+        if xs:  # середина между крайними лицами — в кадр попадают все, кто в вебке (и тот, кто орёт сзади)
+            return cam, (float(np.percentile(xs, 10)) + float(np.percentile(xs, 90))) / 2
+        col = np.convolve(cut(cam).sum(axis=0), np.ones(25) / 25, mode="same")
+        return cam, cam[0] + float(np.argmax(col)) * 2
+    except Exception:
+        return cams[0], None
 
 
 def split_top(cfg: dict) -> int:
@@ -583,6 +768,11 @@ def render(src: Path, p: dict, caption: str, out: Path, cfg: dict, end_text: str
             continue
         if ta is not None and tb is not None and 0.8 <= tb - ta <= 5.0:
             rz.append((ta, tb))
+    if split:  # ор по звуку (Gemini не всегда отмечает) — тоже реакция; не на хуке с заголовком
+        for a, b in loud_spans(src, segs, sp):
+            if a >= hd and not any(a < y and b > x for x, y in rz):
+                rz.append((a, min(b, total)))
+        rz = sorted(rz, key=lambda r: r[0])[:4]
     spans = []  # мрачные моменты (злость, наезд, напряжение) на таймлайне ролика
     for x in dark or []:
         try:
@@ -591,7 +781,7 @@ def render(src: Path, p: dict, caption: str, out: Path, cfg: dict, end_text: str
             continue
         if ta is not None and tb is not None and 1.0 <= tb - ta <= 8.0:
             spans.append((ta, tb))
-    return _compose([(src, s, t) for s, t in segs], out, cfg, events, [hd], z0, frame, shots, spans[:2], rz[:3])
+    return _compose([(src, s, t) for s, t in segs], out, cfg, events, [hd], z0, frame, shots, spans[:2], rz[:4])
 
 
 def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events: list, cuts: list[float],
@@ -620,19 +810,47 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
         pieces = _pieces(segs, shots, frame)  # камера может меняться внутри отрезка (говорящий, эмоция, действие)
     for src, s, t, _, _, _ in pieces:
         ins += ["-ss", f"{s:.3f}", "-t", f"{t - s:.3f}", "-i", str(src)]
+    react_cam = list(react or []) if any((x[3] or {}).get("mode") == "split" for x in pieces) else []
+    if react_cam:
+        react = []  # в «вебка + игра» реакция = переход на вебку целиком, а не зум
+    off = 0.0
     for i, (src, s, t, fr, first, last) in enumerate(pieces):
+        if i:
+            off += (pieces[i - 1][2] - pieces[i - 1][1]) / sp
         d = (t - s) / sp
         if (fr or {}).get("mode") == "split":  # «камера + экран»: сверху окошко камеры стрима, снизу сам экран
-            bx, by, bw, bh = cfg["edit"].get("cam_box", [0, 0, 625, 351])
+            # где вебка и игра — ищем на самом стриме (раскладки разные; 05.12 вебка была справа снизу, а резали слева сверху)
+            lay = layout(src, min(x[1] for x in pieces if x[0] == src), max(x[2] for x in pieces if x[0] == src))
+            box = (lay or {}).get("cam") or cfg["edit"].get("cam_box", [0, 0, 625, 351])
+            bx, by, bw, bh = box
             y0, th, gh = split_geom(cfg)
-            ccw = int(round(bh * W / th / 2) * 2)  # кусок вебки с пропорцией половинки — люди крупно
-            ccx = _cam_x(src, s, t, cfg, ccw)
-            gw = int(round(SRC_H * W / gh / 2) * 2)  # кусок экрана с пропорцией нижней половинки
-            gx = int(min(max(bx + bw, SRC_W / 2 - gw / 2), SRC_W - gw))  # правее окошка вебки — без пятен
-            fc.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps=30,split=2[c{i}][s{i}]")
-            fc.append(f"[c{i}]crop={ccw}:{bh}:{ccx}:{by},scale={W}:{th}:flags=lanczos[ct{i}]")
-            fc.append(f"[s{i}]crop={gw}:{SRC_H}:{gx}:0,scale={W}:{gh}:flags=lanczos[sb{i}]")
-            fc.append(f"[ct{i}][sb{i}]vstack,setsar=1[v{i}]")
+            ccw = int(round(min(bw, bh * W / th) / 2) * 2)  # кусок вебки с пропорцией половинки — люди крупно
+            cch = int(round(ccw * th / W / 2) * 2)
+            ccx = _cam_x(src, s, t, cfg, ccw, box)
+            ccy = int(by + max(0, (bh - cch) / 2))
+            gcw, gch, gx, gy = game_crop(lay, cfg, W / gh)
+            # момент ора/угара → кадр целиком на вебку (на ту, где больше движения — кто орёт)
+            rs = [(max(0.0, a - off), min(d, b - off)) for a, b in react_cam if a < off + d and b > off]
+            rs = [(a, b) for a, b in rs if b - a >= 0.6]
+            fc.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps=30,split={2 + len(rs)}[c{i}][s{i}]"
+                      + "".join(f"[r{i}_{k}]" for k in range(len(rs))))
+            fc.append(f"[c{i}]crop={ccw}:{cch}:{ccx}:{ccy},scale={W}:{th}:flags=lanczos[ct{i}]")
+            fc.append(f"[s{i}]crop={gcw}:{gch}:{gx}:{gy},scale={W}:{gh}:flags=lanczos[sb{i}]")
+            fc.append(f"[ct{i}][sb{i}]vstack,setsar=1[q{i}_0]")
+            for k, (ra, rb) in enumerate(rs):
+                rb_, hot = _active_cam(src, s + ra * sp, s + rb * sp, (lay or {}).get("cams") or [box])
+                fw = int(round(min(rb_[2], rb_[3]) / 2) * 2)  # квадрат — крупно и все люди вебки; сверху/снизу размытый фон
+                fh2 = fw
+                fx = int(min(max(rb_[0], hot - fw / 2), rb_[0] + rb_[2] - fw)) if hot is not None                     else _cam_x(src, s + ra * sp, s + rb * sp, cfg, fw, rb_)
+                fy = int(rb_[1] + max(0, (rb_[3] - fh2) / 2))
+                ph = W
+                fc.append(f"[r{i}_{k}]crop={fw}:{min(fh2, rb_[3])}:{fx}:{fy},split=2[rf{i}_{k}][rg{i}_{k}]")
+                fc.append(f"[rg{i}_{k}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=28:6,"
+                          f"eq=brightness=-0.18[rbg{i}_{k}]")
+                fc.append(f"[rf{i}_{k}]scale={W}:{ph}:flags=lanczos,unsharp=5:5:0.6[rfg{i}_{k}]")
+                fc.append(f"[rbg{i}_{k}][rfg{i}_{k}]overlay=0:{(H - ph) // 2}[rc{i}_{k}]")
+                fc.append(f"[q{i}_{k}][rc{i}_{k}]overlay=0:0:enable='between(t,{ra:.3f},{rb:.3f})'[q{i}_{k + 1}]")
+            fc.append(f"[q{i}_{len(rs)}]null[v{i}]")
         else:
             pcw, px = frame_crop(fr, cfg)
             pfh, ptop = _geom(cfg, pcw)

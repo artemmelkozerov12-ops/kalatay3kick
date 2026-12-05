@@ -207,8 +207,12 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
             exact = fixed
             log(f"   🔤 субтитры: Gemini поправила {len(fixed)} слов")
     frame = d.get("framing")
-    if cfg["edit"].get("split") and d.get("layout") == "screen":  # на стриме экран + окошко камеры → «камера + экран»
+    lay = edit.layout(src, max(0.0, min(x for x, _ in segs)), max(y for _, y in segs)) \
+        if cfg["edit"].get("split") else None  # окно вебки на стриме нашлось само — значит, показан экран/игра
+    if cfg["edit"].get("split") and (d.get("layout") == "screen" or lay):  # экран + окошко камеры → «камера + экран»
         frame = {"mode": "split", "x": (frame or {}).get("x", 0.66)}
+        log(f"   🎮 «вебка + игра»: вебка {lay['cam'] if lay else 'по умолчанию'}, "
+            f"игра {lay['game'] if lay else 'весь экран'}{', вебок: ' + str(len(lay['cams'])) if lay else ''}")
     main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=end_text,
                        names=bool(cfg["formats"].get("names")), frame=frame,
                        shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, edit.duration(src)),
