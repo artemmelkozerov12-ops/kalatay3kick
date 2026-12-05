@@ -452,7 +452,11 @@ def subtitle_events(p: dict, words: list, cfg: dict) -> list[tuple[str, str, flo
                 low = clean.lower()
                 if rx.match(low) or (anywhere and anywhere.search(low)) or "*" in low:
                     clean = clean[0] + "*" * max(2, len(clean) - 2) + clean[-1] if len(clean) > 2 else clean[0] + "*"
-                if key:  # ключевое слово — жёлтым (как в топовых нарезках)
+                col = SUB_COLORS.get(str(cfg["edit"].get("_sub_color") or cfg["edit"].get("sub_color") or "classic"),
+                                     ("", ""))[0]
+                if col:  # цветная тема: все слова цветом, ключевые — белым и крупнее
+                    clean = ("{\\c&H00FFFFFF&\\fscx118\\fscy118}" + clean if key else "{\\c" + col + "}" + clean)
+                elif key:  # ключевое слово — жёлтым (как в топовых нарезках)
                     clean = "{\\c&H0000E6FF&}" + clean + "{\\c&H00FFFFFF&}"
                 seg.append((clean, off + (ws - a) / sp, off + (min(we, b) - a) / sp))
         for i, (txt, s, e) in enumerate(seg):
@@ -770,6 +774,27 @@ def _active_cam(src: Path, a: float, b: float, cams: list) -> tuple[list, float 
         return cam, cam[0] + float(np.argmax(col)) * 2
     except Exception:
         return cams[0], None
+
+
+def loud_peak(src: Path, a: float, b: float) -> tuple[float, float]:
+    """Самое громкое место (окно 0,5 с) в a..b. → (секунда, дБ)."""
+    raw = subprocess.run([FF, "-v", "error", "-ss", f"{max(0.0, a):.2f}", "-t", f"{max(0.5, b - a):.2f}", "-i", str(src),
+                          "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
+    n = len(x) // 400
+    if n < 2:
+        return a, -99.0
+    rms = np.sqrt((x[: n * 400].reshape(n, 400) ** 2).mean(axis=1) + 1)
+    win = np.convolve(rms, np.ones(10) / 10, mode="same")  # 0,5 с
+    i = int(np.argmax(win))
+    return max(0.0, a) + i * 0.05, float(20 * np.log10(win[i] + 1))
+
+
+SUB_COLORS = {  # ASS: &H00BBGGRR
+    "pink": ("&H00C86BFF&", "🩷 Розовые"), "purple": ("&H00FF6CB4&", "💜 Фиолетовые"),
+    "yellow": ("&H0000E6FF&", "💛 Жёлтые"), "blue": ("&H00FFD24F&", "🩵 Голубые"),
+    "green": ("&H004FFF7C&", "💚 Зелёные"), "classic": ("", "🤍 Белые + жёлтые"),
+}
 
 
 def split_top(cfg: dict) -> int:
@@ -1105,14 +1130,20 @@ def compilation(beats: list[tuple[Path, float, float]], title: str, out: Path, c
     """Подборка «ТОП-5» / «… core:»: короткие моменты подряд, мем-заголовок сверху всё время, номера внизу
     (5 → 1, самый сильный последним), вспышка + whoosh на стыках, «бум» на последнем."""
     sp = float(cfg["edit"]["speed"])
+    # тизер: первые ~1,5 с — самый громкий кусок момента #1 (как в топах на 1,8 млн: финал показан сразу)
+    src1, s1, e1 = beats[-1]
+    tpk, _ = loud_peak(src1, s1, e1)
+    ta = min(max(s1, tpk - 0.5), max(s1, e1 - 1.6))
+    teaser = (src1, ta, min(e1, ta + 1.6))
+    beats = [teaser] + list(beats)
     lens = [(t - s) / sp for _, s, t in beats]
     starts = [sum(lens[:i]) for i in range(len(lens))]
     total = sum(lens)
     events = [("Hook", title, 0.0, total)]
-    for i, st in enumerate(starts):
+    for i, st in enumerate(starts[1:], 1):
         events.append(("Num", f"#{len(beats) - i}", st, st + lens[i]))
-        if whats and whats[i]:  # что происходит — чтобы суть была понятна и без стрима
-            events.append(("What", whats[i], st, st + lens[i]))
+        if whats and whats[i - 1]:  # что происходит — чтобы суть была понятна и без стрима
+            events.append(("What", whats[i - 1], st, st + lens[i]))
     return _compose(beats, out, cfg, events, starts[1:], starts[-1] + min(0.8, lens[-1] / 3))
 
 

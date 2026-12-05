@@ -184,6 +184,17 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
     """План → монтаж → проверка готового ролика глазами зрителя → 3 версии с баннерами. None — не годится.
     check: full — всё (понятно, завязка, развязка, концовка); part1 — понятно и есть завязка; none — без проверки."""
     s = cfg["schedule"]
+    if cfg["edit"].get("loud_hook") and d.get("hook") and d.get("story") and tag != "2":
+        try:  # первая секунда — самый громкий момент (крик/взрыв), если хук Gemini заметно тише
+            sa = min(float(x["start"]) for x in d["story"])
+            sb = max(float(x["end"]) for x in d["story"])
+            tpk, dbk = edit.loud_peak(src, sa, sb)
+            _, dbh = edit.loud_peak(src, float(d["hook"]["start"]), float(d["hook"]["end"]))
+            if dbk - dbh >= 4 and sa + 1 <= tpk:
+                log(f"   📢 хук → самый громкий момент ({tpk - sa:.1f} с истории, +{dbk - dbh:.0f} дБ к хуку Gemini)")
+                d = dict(d, hook={"start": max(sa, tpk - 0.5), "end": min(sb, tpk + 2.0)})
+        except Exception as e:
+            log(f"   громкий хук: {type(e).__name__}")
     p = edit.plan(d, words, cfg, edit.duration(src))
     if not p:
         log("   ⏭ не собрать 15–25 с из выбранных отрезков")
@@ -470,6 +481,10 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
                 pieces = []
             for r in pieces:
                 caps = telegram.captions(d, c, vod, r["beeps"], r["a_abs"], cfg)
+                rv_ = r.get("review") or {}
+                stay_ = sum(1 for x in rv_.get("panel") or [] if float(x.get("swipe_at", 0) or 0) < 0)
+                if rv_ and (rv_.get("score", 0) >= 8 or stay_ >= 4):  # сильный — в прайм-тайм
+                    caps = [f"⭐ <b>Сильный ролик</b> — выложи в прайм-тайм 18:00–21:00\n{x}" for x in caps]
                 if vod.get("live"):  # свежак: стрим ещё не закончился — выкладывать первым
                     caps = [f"🔴 <b>Стрим ещё идёт</b> — момент из эфира, выкладывай первым\n{x}" for x in caps]
                 if r.get("label"):
@@ -521,7 +536,8 @@ def comp(http: Http, state: State, cfg: dict, send: bool, force: bool = False) -
         return 0  # подборки (с баннером) — хозяину; ему уже хватает
     deliver.FOR = users.OWNER
     vods = {v["id"]: v for v in kick.vods(http, cfg["channel"]["slug"])}
-    for kind in (["core", "top"] if c.get("last_kind") == "top" else ["top", "core"]):
+    order = {"top": ["top3", "core", "top"], "top3": ["core", "top", "top3"]}.get(c.get("last_kind"), ["top", "top3", "core"])
+    for kind in order:
         r = compile.pick(state, vods, cfg, kind)
         if r:
             break
@@ -530,8 +546,28 @@ def comp(http: Http, state: State, cfg: dict, send: bool, force: bool = False) -
         return 0
     title, sel = r
     log(f"🎞 подборка «{title}»: " + ", ".join(f"{vods[b['vod']]['start']:%d.%m} {b['who']}" for b in sel))
-    try:
-        res = compile.build(title, sel, vods, cfg)
+    try:  # сначала монтаж — комиссия смотрит, только потом баннеры
+        main, beeps, srcs = compile.build_main(title, sel, vods, cfg)
+        prx = edit.proxy(main, WORK / "comp_review_360.mp4")
+        rv = CTX["brain"].review(prx) if CTX.get("brain") else None
+        prx.unlink(missing_ok=True)
+        stay = sum(1 for x in (rv or {}).get("panel") or [] if float(x.get("swipe_at", 0) or 0) < 0)
+        if rv:
+            log(f"   🧑‍🤝‍🧑 комиссия подборки: {stay}/{len(rv.get('panel') or [])} досмотрели, {rv['score']}/10 — "
+                f"{rv['problem'][:90]}")
+        if not rv or rv["score"] < int(cfg["schedule"]["min_review"]) or stay < int(cfg["schedule"].get("panel_min", 3)):
+            for b in sel:  # слабые/непонятные моменты — реже в следующие подборки
+                b["power"] = int(b["power"]) - 2
+            main.unlink(missing_ok=True)
+            c["since"] = 0
+            log("   ⏭ подборка не прошла комиссию — соберу другую позже")
+            return 0
+        files = edit.versions(main, beeps, cfg, f"comp_{sel[-1]['vod']}_{int(sel[-1]['wa'] + sel[-1]['s'])}",
+                              bool(cfg["formats"].get("banner", True)))
+        main.unlink(missing_ok=True)
+        for x in set(srcs):
+            x.unlink(missing_ok=True)
+        res = {"files": files, "beeps": beeps}
     except Exception as e:
         log(f"   ⚠️ подборка не собралась: {e}")
         if send:
@@ -634,6 +670,15 @@ def tick() -> None:
             cfg["edit"]["_mark"] = cfg["edit"].get("watermark", "") if user == users.OWNER else \
                 state.members.get(user, {}).get("watermark", "")  # правки — со знаком владельца ролика
             pk = lambda mid: users.pk(user, mid)
+            if "subc" in m:  # цвет субтитров
+                spid = state.flags.get("subs_lists", {}).get(pk(m["mid"]))
+                rec = state.recipes.get(spid) if spid else None
+                if rec and rec.get("subs_words"):
+                    rec["subs_color"] = m["subc"]
+                    send_subs(rec, spid, state, cfg, pk)
+                    state.save()
+                    push_state()
+                continue
             if "clean" in m:  # «🗑 Удалить невыложенные» → выбран день
                 n, k = deliver.clean(state, cfg, user, m["clean"])
                 telegram.delete([m["mid"]])
@@ -701,7 +746,19 @@ def tick() -> None:
             if spid and state.recipes.get(spid, {}).get("subs_words"):  # «12 правильное слово» — правка субтитров
                 rec = state.recipes[spid]
                 ch = 0
+                times = rec.get("subs_times") or []
                 for ln in m["text"].splitlines():
+                    tm_ = re.match(r"^\s*(\d{1,2})[:.,](\d{1,2})\s+(.+?)\s*$", ln)
+                    if tm_ and times:  # «0:13 козел» / «13:15 козел» / «13.2 козел» — по тайм-коду
+                        x, y = int(tm_.group(1)), tm_.group(2)
+                        t = x * 60 + int(y) if ":" in ln.split()[0] and x * 60 + int(y) <= times[-1] + 2 \
+                            else x + int(y) / (10 ** len(y))
+                        n = min(range(len(times)), key=lambda k: abs(times[k] - t) + (0.15 if times[k] > t + 0.05 else 0))
+                        wi = rec["subs_map"][n]
+                        if 0 <= wi < len(rec["subs_words"]):
+                            rec["subs_words"][wi][0] = tm_.group(3)
+                            ch += 1
+                        continue
                     mm = re.match(r"^\s*(\d+)[.)]?\s+(.+?)\s*$", ln)
                     n = int(mm.group(1)) - 1 if mm else -1
                     if mm and 0 <= n < len(rec.get("subs_map", [])):
@@ -713,8 +770,8 @@ def tick() -> None:
                     telegram.delete([m["id"], m.get("ack", 0)])
                     send_subs(rec, spid, state, cfg, pk)
                 else:
-                    telegram.reply("Не понял правку. Пиши так: «12 правильное слово» — номер из списка и слово.",
-                                   m["id"])
+                    telegram.reply("Не понял правку. Пиши так: «0:13 козел» (тайм-код и слово) или «12 козел» "
+                                   "(номер из списка и слово).", m["id"])
                 state.save()
                 push_state()
                 continue
@@ -740,6 +797,17 @@ def tick() -> None:
                 if upd:
                     state.save()
                     push_state()
+            if cfg.get("learn", {}).get("own") and state.flags.get("own_check", "") < \
+                    (utcnow() - timedelta(hours=3)).isoformat():
+                state.flags["own_check"] = utcnow().isoformat()
+                try:
+                    n = learn.own_views(state, cfg)
+                    if n:
+                        log(f"📈 свой TikTok: обновил просмотры у {n} роликов — учусь на них")
+                        state.save()
+                        push_state()
+                except Exception as e:
+                    log(f"   свой TikTok: {type(e).__name__}: {e}")
             to = str(cfg["schedule"].get("day_to") or "")
             if cfg.get("learn", {}).get("competitors") and state.flags.get("comp_day") != day_s and now.hour >= 9:
                 state.flags["comp_day"] = day_s  # раз в день: разбор свежих топов конкурентов
@@ -773,7 +841,11 @@ def tick() -> None:
 def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) -> bool:
     """Версия ролика с субтитрами: все 3 платформы одним альбомом + сообщение со словами (номер · время · слово).
     Ответ на него «12 правильное слово» → бот перемонтирует с исправлением. Старая версия с субтитрами убирается."""
-    res = fix.subs(rec, state, cfg, CTX["brain"], CTX["http"]) if rec else None
+    cfg["edit"]["_sub_color"] = (rec or {}).get("subs_color", "")
+    try:
+        res = fix.subs(rec, state, cfg, CTX["brain"], CTX["http"]) if rec else None
+    finally:
+        cfg["edit"]["_sub_color"] = ""
     if not res:
         telegram.reply("⚠️ Не получилось сделать версию с субтитрами (запись удалена или Gemini занята).")
         return False
@@ -783,9 +855,10 @@ def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) ->
     ids = telegram.album(deliver.pairs(files, caps))
     for f in files.values():
         f.unlink(missing_ok=True)
-    lines = [f"{n}. {int(t // 60)}:{int(t % 60):02d} {html.escape(w)}" for n, (_, t, w) in enumerate(idx, 1)]
-    head = ("🔤 <b>Слова субтитров</b> (номер · время · слово). Есть ошибка — <b>ответь на это сообщение</b>: "
-            "«12 правильное слово» (можно несколько строк). Переделаю.\n\n")
+    lines = [f"{n}. <code>{int(t // 60)}:{t % 60:04.1f}</code> {html.escape(w)}" for n, (_, t, w) in enumerate(idx, 1)]
+    head = ("🔤 <b>Слова субтитров</b> (номер · тайм-код · слово). Есть ошибка — <b>ответь на это сообщение</b>:\n"
+            "• по тайм-коду: «0:13 козел» (или «13.2 козел»)\n• или по номеру: «12 козел»\n"
+            "Можно несколько строк. Цвет — кнопками внизу. Переделаю.\n\n")
     body, msgs = head, []
     for ln in lines:
         if len(body) + len(ln) > 3800:
@@ -793,8 +866,9 @@ def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) ->
             body = ""
         body += ln + "\n"
     msgs.append(body)
-    lid = [telegram.reply(x) for x in msgs]
+    lid = [telegram.reply(x) for x in msgs[:-1]] + [telegram.reply_kb(msgs[-1], telegram.color_kb())]
     rec["subs_map"] = [i for i, _, _ in idx]  # номер в сообщении → номер слова
+    rec["subs_times"] = [round(t, 2) for _, t, _ in idx]  # тайм-код в ролике → для правки «0:13 слово»
     rec["subs_ids"] = [i for i in ids + lid if i]
     rec.setdefault("ids", []).extend(rec["subs_ids"])
     for i in rec["subs_ids"]:

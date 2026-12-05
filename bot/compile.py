@@ -51,7 +51,10 @@ def pick(state: State, vods: dict, cfg: dict, kind: str) -> tuple[str, list[dict
                 if sel:
                     return f"{who} CORE:", sel[::-1]
         return None
-    sel = take(free, 1, int(f["top_n"]), 7)
+    if kind == "top3":  # три самых мощных (9+), можно с одного-двух стримов
+        sel = take([b for b in free if b["power"] >= 9], 2, 3, 3)
+        return (f"ТОП-3 САМЫХ ЖЁСТКИХ МОМЕНТА КАЛАТАЯ", sel[::-1]) if len(sel) == 3 else None
+    sel = take(free, 1, int(f["top_n"]), int(f["top_n"]))
     if not sel or len({day(b) for b in sel}) < 3:
         return None
     return f"ТОП-{len(sel)} МОМЕНТОВ С КАЛАТАЕМ", sel[::-1]
@@ -89,6 +92,36 @@ def build(title: str, sel: list[dict], vods: dict, cfg: dict) -> dict:
         x.unlink(missing_ok=True)
     log(f"   🎞 подборка «{title}»: {len(sel)} моментов, {edit.duration(files['tiktok']):.1f} с")
     return {"files": files, "beeps": beeps}
+
+
+def build_main(title: str, sel: list[dict], vods: dict, cfg: dict) -> tuple[Path, list, list]:
+    """Только монтаж (для проверки комиссией до баннеров). → (файл, пики мата, исходники)."""
+    WORK.mkdir(exist_ok=True)
+    parts, srcs, words = [], [], []
+    for b in sel:
+        src = WORK / f"{b['vod']}_{int(b['wa'])}.mp4"
+        if not src.exists():
+            kick.cut(vods[b["vod"]], b["wa"], b["wb"], src)
+        dur = edit.duration(src)
+        lo, hi = max(0.0, b["s"] - 6), min(dur, b["e"] + 4)
+        ws = transcribe.words(src, cfg, "exact", a=lo, b=hi)
+        s = edit.phrase_start(max(0.0, b["s"] - 0.15), ws)
+        if b["e"] - s < 5:
+            s = max(lo, edit.phrase_start(max(0.0, b["e"] - 6.5), ws))
+        e = min(dur, edit.phrase_end(b["e"] + 0.25, ws, fwd=3.0), s + 12)
+        b["cs"], b["ce"] = round(s, 2), round(e, 2)
+        parts.append((src, s, e))
+        srcs.append(src)
+        words.append((s, e, [w for w in ws if s <= w[1] < e]))
+    base = f"comp_{sel[-1]['vod']}_{int(sel[-1]['wa'] + sel[-1]['s'])}"
+    whats = [fix_spelling(b["what"].upper(), cfg) for b in sel]
+    main = edit.compilation(parts, title, WORK / f"{base}_main.mp4", cfg, whats)
+    tl = (parts[-1][1], parts[-1][2])  # тизер в начале: пики мата — сдвинуть на его длину
+    tpk, _ = edit.loud_peak(parts[-1][0], *tl)
+    ta = min(max(tl[0], tpk - 0.5), max(tl[0], tl[1] - 1.6))
+    tw = [(ta, min(tl[1], ta + 1.6), [w for w in words[-1][2] if ta <= w[1] < ta + 1.6])]
+    beeps = edit.bleeps_parts(tw + words, cfg)
+    return main, beeps, srcs
 
 
 def captions(title: str, sel: list[dict], vods: dict, beeps: list, cfg: dict) -> list[str]:

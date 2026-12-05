@@ -193,6 +193,23 @@ def posted_buttons(title: str) -> int:
     return 0
 
 
+def color_kb() -> dict:
+    from .edit import SUB_COLORS
+    b = [{"text": label, "callback_data": f"subc:{k}"} for k, (_, label) in SUB_COLORS.items()]
+    return {"inline_keyboard": [b[:3], b[3:]]}
+
+
+def reply_kb(text: str, kb: dict) -> int:
+    """Сообщение с кнопками (например, цвета субтитров). → id."""
+    try:
+        r = httpx.post(_api("sendMessage"), data={"chat_id": _chat(), "text": text, "parse_mode": "HTML",
+                                                  "reply_markup": json.dumps(kb)}, timeout=60)
+        return r.json()["result"]["message_id"] if r.status_code == 200 else 0
+    except Exception as e:
+        log(f"Telegram reply_kb: {type(e).__name__}: {e}")
+        return 0
+
+
 def reply(text: str, to: int = 0, chat: str = "") -> int:
     """Короткий ответ на сообщение пользователя (никогда не роняет бота). → id ответа (0 — не ушёл)."""
     data = {"chat_id": chat or _chat(), "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true"}
@@ -222,7 +239,10 @@ def _on_press(q: dict) -> None:
     user = allowed.get(str((q.get("from") or {}).get("id")))
     cid = str((msg.get("chat") or {}).get("id", ""))
     if user and msg:
-        if key.startswith("clean:"):
+        if key.startswith("subc:"):
+            inbox.put({"subc": key[5:], "mid": msg["message_id"], "user": user})
+            note = "Перекрашиваю субтитры — пару минут"
+        elif key.startswith("clean:"):
             inbox.put({"clean": key[6:], "mid": msg["message_id"], "user": user})
             note = "Удаляю невыложенные…"
         elif key == "subs":

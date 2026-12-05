@@ -120,6 +120,58 @@ def competitors(state: State, cfg: dict, brain) -> int:
     return n
 
 
+def own_views(state: State, cfg: dict) -> int:
+    """Свой TikTok (learn.own): последние ролики и их просмотры → находим, какой это рецепт (по описанию/заголовку,
+    которые автор копирует из бота), и пишем просмотры в базу вкуса. Ссылки кидать не нужно. → сколько обновлено."""
+    import re as _re
+
+    import yt_dlp
+
+    def toks(s: str) -> set[str]:
+        return {w for w in _re.findall(r"[\wа-яёіїє]+", (s or "").lower()) if len(w) > 3 and w not in
+                ("kalatay3", "калатай", "kalatay", "колотай", "kick")}
+
+    n = 0
+    for ch in cfg.get("learn", {}).get("own", []):
+        try:
+            with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "extract_flat": True, "playlistend": 40}) as y:
+                info = y.extract_info(f"https://www.tiktok.com/@{ch}", download=False)
+        except Exception as e:
+            log(f"   свой TikTok @{ch}: не открылся ({type(e).__name__})")
+            continue
+        for e in info.get("entries") or []:
+            t = toks(e.get("description") or e.get("title") or "")
+            if len(t) < 2:
+                continue
+            best, bs = None, 0.0
+            for pid, r in state.recipes.items():
+                d = r.get("d") or {}
+                rt = toks(str(d.get("tiktok_desc") or "")) or toks(" ".join(str(x) for x in (
+                    d.get("caption"), r.get("title"), r.get("caption"))))  # автор копирует описание из бота
+                if rt:
+                    sc = len(t & rt) / max(1, len(t | rt)) * 2  # ≈ доля общих слов с обеих сторон
+                    if sc > bs:
+                        best, bs = pid, sc
+            if not best or bs < 0.9:
+                continue
+            views = int(e.get("view_count") or 0)
+            url = f"https://www.tiktok.com/@{ch}/video/{e['id']}"
+            v = state.views.setdefault(best, {"url": url, "added": utcnow().isoformat(), "checks": []})
+            v["checks"] = (v["checks"] + [{"views": views, "likes": int(e.get("like_count") or 0),
+                                           "shares": int(e.get("repost_count") or 0),
+                                           "comments": int(e.get("comment_count") or 0), "at": utcnow().isoformat()}])[-4:]
+            hit = next((f for f in state.feedback if f.get("pid") == best), None)
+            if hit is None:  # выложил, но кнопку не нажал — всё равно «выложено» и учимся
+                from .taste import add
+                add(state, best, "good")
+                hit = next((f for f in state.feedback if f.get("pid") == best), None)
+            if hit is not None and hit.get("views") != views:
+                hit["views"] = views
+                n += 1
+        state.flags["taste_dirty"] = True if n else state.flags.get("taste_dirty", False)
+    return n
+
+
 def taken_by_others(state: State) -> str:
     """Для подсказки Gemini: какие моменты уже выложили другие нарезчики (не повторять — делать своё и лучше)."""
     c = [r for r in state.refs if r.get("comp")][-15:]
