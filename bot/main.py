@@ -937,6 +937,14 @@ def run() -> int:
                               "Выложенные не трогаю. Текстом тоже можно: «удали 03.12».")
         telegram.use(users.chats(state)[users.OWNER])
         state.flags["menu_clean"] = True
+    if send and not state.flags.get("new5"):  # 05.12: по 5 роликов с новым монтажом всем — сразу, сверх лимита
+        for u, chat in users.chats(state).items():
+            if chat:
+                state.flags["owe" if u == users.OWNER else f"owe_{u}"] = 5
+                telegram.use(chat)
+                telegram.message("🎬 Обновил монтаж — сейчас сделаю и пришлю 5 свежих роликов по-новому.")
+        telegram.use(users.chats(state)[users.OWNER])
+        state.flags["new5"] = True
     kick.LIVE = bool(cfg["moments"].get("live"))
     cfg["_others"] = learn.taken_by_others(state)  # чужие моменты — не повторять
     if cfg["channel"].get("avoid_state_urls"):

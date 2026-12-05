@@ -880,7 +880,7 @@ def render(src: Path, p: dict, caption: str, out: Path, cfg: dict, end_text: str
 
 def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events: list, cuts: list[float],
              z0: float | None, frame: dict | None = None, shots: list[dict] | None = None,
-             dark: list | None = None, react: list | None = None) -> Path:
+             dark: list | None = None, react: list | None = None, flashes: bool = True) -> Path:
     """Общий монтаж из кусков (файл, с, по): кроп по лицам на размытом фоне, вспышка + whoosh на стыках cuts,
     на z0 — пуш-зум, тряска и «бум», надписи events, цвет, громкость."""
     e = cfg["edit"]
@@ -962,7 +962,7 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
                   f"{fades}[au{i}]")
     n = len(pieces)
     fc.append("".join(f"[v{i}][au{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
-    flash = "+".join(f"max(0,1-abs(t-{c:.3f})/0.12)" for c in cuts) or "0"
+    flash = "+".join(f"max(0,1-abs(t-{c:.3f})/0.12)" for c in cuts if flashes) or "0"
     dk = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in dark or []) or "0"
     # мрачный момент: цвет уходит в серый, темнее и контрастнее, сильнее виньетка и зерно (как в эдитах «злой Вамос»)
     fc.append(f"[vc]eq=brightness='min(1,({flash})*1.1)-0.07*({dk})':eval=frame,"
@@ -1128,7 +1128,7 @@ def bleeps_parts(parts: list[tuple[float, float, list]], cfg: dict) -> list[tupl
 def compilation(beats: list[tuple[Path, float, float]], title: str, out: Path, cfg: dict,
                 whats: list[str] | None = None) -> Path:
     """Подборка «ТОП-5» / «… core:»: короткие моменты подряд, мем-заголовок сверху всё время, номера внизу
-    (5 → 1, самый сильный последним), вспышка + whoosh на стыках, «бум» на последнем."""
+    (5 → 1, самый сильный последним), whoosh на стыках (без вспышки), «бум» на последнем."""
     sp = float(cfg["edit"]["speed"])
     # тизер: первые ~1,5 с — самый громкий кусок момента #1 (как в топах на 1,8 млн: финал показан сразу)
     src1, s1, e1 = beats[-1]
@@ -1144,7 +1144,8 @@ def compilation(beats: list[tuple[Path, float, float]], title: str, out: Path, c
         events.append(("Num", f"#{len(beats) - i}", st, st + lens[i]))
         if whats and whats[i - 1]:  # что происходит — чтобы суть была понятна и без стрима
             events.append(("What", whats[i - 1], st, st + lens[i]))
-    return _compose(beats, out, cfg, events, starts[1:], starts[-1] + min(0.8, lens[-1] / 3))
+    # без белой вспышки на стыках (решение пользователя 05.12): только whoosh
+    return _compose(beats, out, cfg, events, starts[1:], starts[-1] + min(0.8, lens[-1] / 3), flashes=False)
 
 
 # ---------- 3. баннер посередине ----------

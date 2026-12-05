@@ -109,6 +109,9 @@ def need(state: State, cfg: dict, user: str, morning: bool, today: str) -> int:
     """Сколько ещё роликов сделать этому пользователю. Днём (7–23) — до дневного лимита (ролики сразу уходят);
     ночью — до утренней пачки в очереди (ночные ролики НЕ съедают дневной лимит — 04.12 из-за этого днём было пусто)."""
     p = profile(state, cfg, user)
+    owe = state.flags.get("owe" if user == OWNER else f"owe_{user}", 0)
+    if owe > 0:  # попросили «пришли N» — делаем сверх лимита и шлём сразу
+        return owe
     if not morning and cfg["schedule"].get("day_to") and not _daytime(cfg):
         batch = min(p["per_day"], int(cfg["schedule"].get("morning_batch", 8)))
         return batch - sum(1 for it in state.queue if it.get("to", OWNER) == user)
@@ -120,9 +123,11 @@ def need(state: State, cfg: dict, user: str, morning: bool, today: str) -> int:
 
 def target(state: State, cfg: dict, morning: bool, today: str) -> str | None:
     """Кому следующий ролик: у кого больше доля недостающих (у хозяина приоритет при равенстве). None — всем хватит."""
-    for u in list(state.members):  # кто только подключился и ждёт первые ролики «сразу» — ему вне очереди
-        if state.flags.get(f"owe_{u}", 0) > 0:
-            return u
+    # кто ждёт ролики «сразу» (новый участник, «пришли N») — вне очереди; у кого долг больше — первым
+    owes = {u: state.flags.get("owe" if u == OWNER else f"owe_{u}", 0) for u in [OWNER] + list(state.members)}
+    u = max(owes, key=lambda k: owes[k])
+    if owes[u] > 0:
+        return u
     best, best_r = None, 0.0
     for u in [OWNER] + list(state.members):
         n = need(state, cfg, u, morning, today)
