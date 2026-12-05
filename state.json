@@ -7181,7 +7181,7 @@
    "title": "Як ми Вамоса спасали",
    "next": 13,
    "sent": 1,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 260.0,
@@ -27826,7 +27826,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-05T20:01:15.989339+00:00",
+  "views_check": "2026-12-05T20:31:54.103420+00:00",
   "comp_day": "2026-12-05",
   "report_day": "2026-12-04",
   "owe_m1": 5,
