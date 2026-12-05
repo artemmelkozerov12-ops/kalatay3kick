@@ -94,6 +94,8 @@ def ship(state: State, cfg: dict, files: dict, caps: list[str], title: str, reci
     if state.flags.get(owe, 0) > 0:  # просили «пришли N», а готовых не хватило — шлём сразу
         state.flags[owe] -= 1
         return send_now(state, files, caps, title, recipe, label)
+    if recipe.get("live"):  # с идущего эфира — сразу, хоть ночью: кто первым выложил, тот и собрал просмотры
+        return send_now(state, files, caps, title, recipe, label)
     if morning(cfg) and daytime(cfg):  # днём (7:00–23:00) — сразу: автор оценивает и бот учится быстрее
         return send_now(state, files, caps, title, recipe, label)
     if morning(cfg) and _ensure_release():

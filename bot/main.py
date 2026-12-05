@@ -247,6 +247,8 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
     if rv:
         if check == "part1":
             ok = rv["clear"] and rv["has_setup"] and rv["score"] >= s["min_review"] - 1
+        elif cfg.get("_live"):  # эфир: свежесть важнее — понятно, есть развязка, оценка от 6
+            ok = rv["clear"] and rv["has_punch"] and rv["score"] >= s["min_review"] - 1
         else:
             ok = rv["clear"] and rv["has_setup"] and rv["has_punch"] and rv["ends_well"] and \
                 rv.get("framing_ok", True) and rv.get("point", True) and rv.get("taste_ok", True) and \
@@ -254,7 +256,7 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
         pn = rv.get("panel") or []
         stay = sum(1 for x in pn if float(x.get("swipe_at", 0) or 0) < 0)
         if check != "part1" and len(pn) >= 3:
-            ok = ok and stay >= int(s.get("panel_min", 2))  # досмотрели бы минимум двое из трёх
+            ok = ok and stay >= (1 if cfg.get("_live") else int(s.get("panel_min", 2)))  # досмотрели бы двое из трёх
             log("   🧑‍🤝‍🧑 комиссия: " + "; ".join(f"{x.get('who', '')[:14]}: " + (
                 "досмотрел" if float(x.get('swipe_at', 0) or 0) < 0 else f"ушёл на {x.get('swipe_at')} с") +
                 (" 👍" if x.get("like") else "") for x in pn))
@@ -285,6 +287,7 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
             log(f"   исходник не вышел: {e}")
     main.unlink(missing_ok=True)
     recipe = {"type": "story", "to": deliver.FOR, "vod": vod["id"], "a": c["a"], "b": c["b"], "caption": caption,
+              "live": bool(vod.get("live")),
               "end_text": end_text,
               "prefix": "ЧАСТЬ 2: " if tag == "2" else "", "cand": {"source": c["source"], "signal": c["signal"]},
               "d": {k: v for k, v in d.items() if k != "beats"}}
@@ -298,6 +301,12 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
     key = str(vod["id"])
     st = state.vods.setdefault(key, {"title": vod["title"][:80], "next": 0, "sent": 0, "done": False})
     per_vod = int(cfg["schedule"]["per_vod"]) + (4 if st.get("pass2") else 0)
+    mo = cfg["moments"]
+    boost = bool(vod.get("live")) and st["sent"] < int(mo.get("live_min", 5))  # эфир идёт, нарезок с него мало
+    if vod.get("live"):
+        per_vod = max(per_vod, int(mo.get("live_max", 10)))
+    ms = int(mo.get("live_min_score", 7)) if boost else int(cfg["schedule"]["min_score"])
+    cfg["_live"] = boost
     log(f"🎬 «{vod['title'][:70]}» ({vod['start']:%d.%m}, {vod['duration'] / 3600:.1f} ч) — уже сделано {st['sent']}")
     WORK.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
@@ -310,8 +319,8 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
         st["cands"] = signals(vod, http, cfg)
         st["scanned"] = time.time()
         state.save()
-    elif vod.get("live") and time.time() - st.get("scanned", 0) > 1800:  # эфир идёт: раз в 30 мин — новые моменты
-        gap = float(cfg["moments"]["min_gap"])
+    elif vod.get("live") and time.time() - st.get("scanned", 0) > 60 * float(mo.get("live_rescan_min", 10)):
+        gap = float(mo.get("live_gap", cfg["moments"]["min_gap"]))  # эфир идёт: новые моменты каждые 10 мин
         new = [c for c in signals(vod, http, cfg) if all(abs(c["peak"] - o["peak"]) >= gap for o in st["cands"])]
         st["cands"] += new
         st["scanned"] = time.time()
@@ -370,7 +379,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
         nb = state.add_beats(vod["id"], c["a"], c["b"], d.get("beats") or [])
         if nb:
             log(f"   🧺 в копилку подборок: +{nb} (всего {len(state.beats)})")
-        if d["ok"] and d["score"] >= cfg["schedule"]["min_score"] and cfg["moments"].get("fast_select"):
+        if d["ok"] and d["score"] >= ms and cfg["moments"].get("fast_select"):
             stt = [(float(x["start"]), float(x["end"])) for x in d.get("story") or []]
             why = state.repeat(vod["id"], c["a"] + min(x for x, _ in stt), c["a"] + max(y for _, y in stt),
                                d.get("gist", "")) if stt else ""
@@ -385,7 +394,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
                     length > float(d.get("_max") or float(e_["max_video"]) * float(e_.get("max_over", 1.5))):
                 log(f"   ⏭ история {length:.0f} с — слишком длинная (до скачивания)")
                 d = dict(d, ok=False)
-        if d["ok"] and d["score"] >= cfg["schedule"]["min_score"] and cfg["moments"].get("fast_select"):
+        if d["ok"] and d["score"] >= ms and cfg["moments"].get("fast_select"):
             try:  # принят → 1080p, совместить время, точные слова
                 lo = src
                 c, d, words, src = upgrade(vod, c, d, lo, cfg)
@@ -394,7 +403,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
             except Exception as e:
                 log(f"   ⏭ не скачал 1080p: {e}")
                 d = dict(d, ok=False)
-        if d["ok"] and d["score"] >= cfg["schedule"]["min_score"]:
+        if d["ok"] and d["score"] >= ms:
             try:
                 pieces = make(vod, c, d, words, src, brain, state, cfg, st["sent"] + 1)
             except Exception as e:
@@ -434,6 +443,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
                         x.unlink(missing_ok=True)
         src.unlink(missing_ok=True)
         state.save()
+    cfg["_live"] = False
     if (st["next"] >= len(cands) or st["sent"] >= per_vod) and not vod.get("live"):
         st["done"] = True
         log(f"   запись разобрана: нарезок {st['sent']}")
@@ -726,6 +736,15 @@ def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) ->
     return True
 
 
+def live_todo(http: Http, state: State, cfg: dict) -> list[dict]:
+    """Идущий эфир, с которого ещё нет live_min нарезок (их делаем сверх дневного лимита)."""
+    try:
+        return [v for v in kick.vods(http, cfg["channel"]["slug"]) if v.get("live") and
+                state.vods.get(str(v["id"]), {}).get("sent", 0) < int(cfg["moments"].get("live_min", 5))]
+    except Exception:
+        return []
+
+
 def left_today(state: State, cfg: dict) -> int:
     """Сколько ещё роликов делать: в утреннем режиме — до полной очереди на утро, иначе — до дневного лимита."""
     return sum(max(0, users.need(state, cfg, u, deliver.queue_mode(cfg), today(cfg)))
@@ -808,13 +827,16 @@ def run() -> int:
     while time.monotonic() < deadline - 30 * 60:
         tick()
         left = left_today(state, cfg)
-        if left <= 0:
+        live_need = live_todo(http, state, cfg)
+        if left <= 0 and not live_need:
             log(f"{s['clips_per_day']} нарезок готово — жду " +
                 ("утренней отправки" if deliver.morning(cfg) else "следующего дня"))
         else:
             try:
                 todo = [v for v in kick.vods(http, cfg["channel"]["slug"])
                         if not state.vods.get(str(v["id"]), {}).get("done")]
+                if left <= 0:  # дневной лимит выбран, но идёт эфир — с него всё равно минимум live_min
+                    todo = live_need
                 if not todo:  # все записи разобраны — второй проход: в каждой ещё моменты поглубже
                     for v in kick.vods(http, cfg["channel"]["slug"]):
                         st = state.vods.get(str(v["id"]))
@@ -831,7 +853,8 @@ def run() -> int:
                             log(f"записи выжаты — беру клипы зрителей со старых стримов: {len(todo)}")
                     log(f"в работе: {len(todo)}" if todo else "все записи и клипы разобраны — жду новый стрим")
                 tired = False
-                while left > 0 and not tired and time.monotonic() < deadline - 30 * 60:
+                while (left > 0 or live_todo(http, state, cfg)) and not tired and \
+                        time.monotonic() < deadline - 30 * 60:
                     made = 0
                     for vod in rotation(todo, state, cfg):  # после каждой нарезки — порядок заново
                         made, tired = process(vod, http, brain, state, cfg, 1, send)
@@ -857,7 +880,13 @@ def run() -> int:
         push_state()
         if time.monotonic() + s["check_minutes"] * 60 > deadline - 30 * 60:
             break
-        for _ in range(int(s["check_minutes"])):  # ждём, но каждую минуту — кнопки, правки, 7:00
+        wait = int(s["check_minutes"])
+        try:
+            if any(v.get("live") for v in kick.vods(http, cfg["channel"]["slug"])):
+                wait = min(wait, 5)  # идёт эфир — новые моменты появляются постоянно
+        except Exception:
+            pass
+        for _ in range(wait):  # ждём, но каждую минуту — кнопки, правки, 7:00
             time.sleep(60)
             tick()
     state.save()
