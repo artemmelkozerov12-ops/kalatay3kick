@@ -292,11 +292,26 @@ def _on_press(q: dict) -> None:
 inbox: "queue.Queue[dict]" = queue.Queue()
 
 
+_groups: set = set()  # альбомы из нескольких видео — «принял» один раз на альбом
+
+
 def _on_message(m: dict) -> None:
-    if not m.get("text"):
+    from .idea import media_of
+    med = media_of(m)
+    if not m.get("text") and not med:
         return
     uid, cid = str((m.get("from") or {}).get("id")), str((m.get("chat") or {}).get("id"))
     user = allowed.get(uid)
+    if user and med:  # «💡 Своя идея»: свой материал (видео / кружок / файл), подпись = задание
+        g = m.get("media_group_id")
+        if not g or g not in _groups:
+            _groups.add(g)
+            reply("📥 Видео получил — разбираю.", m["message_id"], cid)
+        inbox.put({"media": med, "text": (m.get("caption") or "").strip(), "id": m["message_id"], "user": user,
+                   "reply_to": (m.get("reply_to_message") or {}).get("message_id", 0)})
+        return
+    if not m.get("text"):
+        return
     if not user:  # чужой: единственное, что можно, — подключиться по ссылке-приглашению хозяина
         if uid == cid and re.fullmatch(r"[A-Za-z0-9]{6,12}", m["text"].strip()):  # код приглашения вручную
             log("Telegram: кто-то прислал код приглашения")
@@ -346,7 +361,7 @@ def _poll() -> None:
 
 
 MENU = {"keyboard": [[{"text": "📊 Обучение"}, {"text": "🔎 Найти момент"}, {"text": "⚡ Пришли 3"}],
-                     [{"text": "🗑 Удалить невыложенные"}]],
+                     [{"text": "💡 Своя идея"}, {"text": "🗑 Удалить невыложенные"}]],
         "resize_keyboard": True, "is_persistent": True}
 
 

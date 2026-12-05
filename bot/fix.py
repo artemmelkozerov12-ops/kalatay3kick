@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from . import compile, deliver, edit, kick, learn, telegram, transcribe, users
+from . import compile, deliver, edit, idea, kick, learn, telegram, transcribe, users
 from .brain import Brain
 from .state import State
 from .util import ROOT, Http, log
@@ -53,6 +53,16 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     pid = state.posts.get(users.pk(user, msg.get("reply_to") or 0))
     low = msg["text"].strip().lower()
     url = learn.URL.search(msg["text"])
+    if "своя идея" in low and len(low) < 20:
+        telegram.use(users.chats(state).get(user, ""))
+        idea.start(state, user)
+        telegram.reply(idea.HELP, msg["id"])
+        return
+    menu = ("обучение", "найти момент", "пришли 3", "удалить невыложен", "найди", "пригласить")
+    if not pid and idea.session(state, user) is not None and not any(x in low for x in menu):
+        telegram.use(users.chats(state).get(user, ""))  # задание к своему материалу
+        telegram.reply(idea.add_text(state, user, msg["text"].strip()), msg["id"])
+        return
     if "удалить невыложен" in low or (low.startswith("удали") and not pid and re.search(r"\d{1,2}[./]\d{1,2}", low)):
         telegram.use(users.chats(state).get(user, ""))
         now = deliver._now(cfg)
@@ -125,7 +135,7 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     rec = state.recipes[pid]
     log(f"✏️ правка: «{msg['text'][:80]}»")
     try:
-        answer = (story if rec["type"] == "story" else comp)(rec, msg["text"], state, cfg, brain, http)
+        answer = idea.fix(rec, msg["text"], state, cfg, brain) if rec["type"] == "idea" else             (story if rec["type"] == "story" else comp)(rec, msg["text"], state, cfg, brain, http)
     except Exception as e:
         log(f"   ⚠️ правка не удалась: {type(e).__name__}: {e}")
         answer = f"⚠️ не получилось ({type(e).__name__}): {html.escape(str(e)[:200])}"

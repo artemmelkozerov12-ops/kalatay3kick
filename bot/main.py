@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import compile, deliver, edit, fix, kick, learn, moments, taste, telegram, transcribe, users
+from . import compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users
 from .brain import Brain, fix_letters, fix_spelling
 from .media import loudness_track
 from .state import State
@@ -670,6 +670,10 @@ def tick() -> None:
             cfg["edit"]["_mark"] = cfg["edit"].get("watermark", "") if user == users.OWNER else \
                 state.members.get(user, {}).get("watermark", "")  # правки — со знаком владельца ролика
             pk = lambda mid: users.pk(user, mid)
+            if "media" in m:  # «💡 Своя идея»: пришло видео (подпись — задание)
+                telegram.reply(idea.add_media(state, user, m["media"], m.get("text", "")), m["id"])
+                state.save()
+                continue
             if "subc" in m:  # цвет субтитров
                 spid = state.flags.get("subs_lists", {}).get(pk(m["mid"]))
                 rec = state.recipes.get(spid) if spid else None
@@ -783,6 +787,11 @@ def tick() -> None:
                 fix.handle(m, state, cfg, CTX["brain"], CTX["http"])
             state.save()
             push_state()
+        for u in [users.OWNER] + list(state.members):  # своя идея: есть и материал, и задание → монтаж
+            if idea.ready(state, u):
+                idea.run(state, cfg, CTX["brain"], u)
+                state.save()
+                push_state()
         if deliver.morning(cfg):
             now = deliver._now(cfg)
             day_s = now.strftime("%Y-%m-%d")
@@ -937,6 +946,15 @@ def run() -> int:
                               "Выложенные не трогаю. Текстом тоже можно: «удали 03.12».")
         telegram.use(users.chats(state)[users.OWNER])
         state.flags["menu_clean"] = True
+    if send and not state.flags.get("menu_idea"):  # новая кнопка «💡 Своя идея» — показать всем
+        for u, chat in users.chats(state).items():
+            if chat:
+                telegram.use(chat)
+                telegram.menu("💡 Новая кнопка внизу — <b>«Своя идея»</b>: скидываешь своё видео (или 2–3, можно "
+                              "кружочки) и пишешь, как смонтировать, — я делаю ролик точно по заданию и присылаю "
+                              "версии для TikTok, Instagram и YouTube.")
+        telegram.use(users.chats(state)[users.OWNER])
+        state.flags["menu_idea"] = True
     if send and not state.flags.get("new5"):  # 05.12: по 5 роликов с новым монтажом всем — сразу, сверх лимита
         for u, chat in users.chats(state).items():
             if chat:

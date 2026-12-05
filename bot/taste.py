@@ -36,7 +36,7 @@ def card(rec: dict) -> dict:
 def add(state: State, pid: str, verdict: str, comment: str = "") -> None:
     """verdict: "good" (выложил) или "bad" (плохо). Одна запись на ролик — новая оценка заменяет старую."""
     rec = state.recipes.get(pid)
-    if not rec:
+    if not rec or rec.get("type") == "idea":  # «своя идея» — не про вкус нарезок стрима
         return
     state.feedback = [f for f in state.feedback if f.get("pid") != pid]
     who = rec.get("to", OWNER)
