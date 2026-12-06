@@ -7162,9 +7162,9 @@
   },
   "78199597038267": {
    "title": "клип зрителей: ....",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -14928,7 +14928,7 @@
   }
  ],
  "comp": {
-  "since": 16,
+  "since": 17,
   "day": "2026-12-06",
   "n": 2,
   "last_kind": "top3"
@@ -34149,7 +34149,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-06T00:18:19.268714+00:00",
+  "views_check": "2026-12-06T00:49:49.766189+00:00",
   "comp_day": "2026-12-05",
   "report_day": "2026-12-05",
   "owe_m1": 0,
