@@ -9107,9 +9107,9 @@
   },
   "136454021656717": {
    "title": "клип зрителей: ХАХАХАХААХХА",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -20424,7 +20424,7 @@
   }
  ],
  "comp": {
-  "since": 24,
+  "since": 25,
   "day": "2026-12-07",
   "n": 0,
   "last_kind": "top3"
@@ -54706,12 +54706,12 @@
   "new5": true,
   "own_check": "2026-12-07T09:03:08.559421+00:00",
   "styles": [
-   "freeze",
    "punch",
    "punch",
    "freeze",
    "punch",
-   "punch"
+   "punch",
+   "freeze"
   ],
   "menu_idea": true,
   "subs_lists": {
