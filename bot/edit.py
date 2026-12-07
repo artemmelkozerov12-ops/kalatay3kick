@@ -260,7 +260,21 @@ def _faces(g, sx: float) -> list[tuple[float, float]]:
     return out
 
 
+def _keyframes(path: Path, a: float, b: float, w: int, h: int):
+    cmd = [FF, "-v", "error", "-skip_frame", "nokey", "-ss", f"{a:.2f}", "-t", f"{b - a:.2f}", "-i", str(path),
+           "-vf", f"scale={w}:{h}", "-fps_mode", "passthrough", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"]
+    raw = subprocess.run(cmd, capture_output=True).stdout
+    fr = np.frombuffer(raw, dtype=np.uint8)
+    return fr[: len(fr) // (w * h * 3) * w * h * 3].reshape(-1, h, w, 3)
+
+
 def _frames(path: Path, a: float | None, b: float | None, fps: float, w: int, h: int):
+    if fps <= 1.0 and a is not None:  # редкие кадры (раскладка, где люди в вебке): только ключевые кадры —
+        fr = _keyframes(path, a, b, w, h)  # не декодировать весь кусок 1080p60 ради 3–16 кадров (в разы быстрее)
+        want = max(1, int(round((b - a) * fps)))
+        if len(fr) >= min(want, 3):
+            idx = np.linspace(0, len(fr) - 1, min(want, len(fr))).round().astype(int)
+            return fr[idx]
     cmd = [FF, "-v", "error"] + (["-ss", f"{a:.2f}", "-t", f"{b - a:.2f}"] if a is not None else []) + \
         ["-i", str(path), "-vf", f"fps={fps},scale={w}:{h}", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"]
     raw = subprocess.run(cmd, capture_output=True).stdout
@@ -282,11 +296,20 @@ def _follow(src: Path, a: float, b: float, cw: int, target) -> list[tuple[float,
     fps = 6
     frames = _frames(src, a, b, fps, 960, 540)
     sx = SRC_W / 960
-    talk = _talker(frames, sx, fps)  # кто говорит/орёт — по движению рта (точнее, чем примерный x от Gemini)
+    # кто говорит (рот в такт звуку) или кто ДЕЙСТВУЕТ (залез на стол, прыгает) — точнее, чем примерный x от Gemini
+    act: list = []
+    talk = _talker(frames, sx, fps, _env(src, a, b, fps, len(frames)), act)
+    in_act = {j for i0, i1, _ in act for j in range(i0, i1 + 1)}
     want, widths = [], []
     last_face = None
     for i, g in enumerate(frames):
-        tx = talk[i] if talk[i] is not None else target(a + i / fps)
+        # кто главный: ДЕЙСТВИЕ (залез на стол) → на нём; иначе Gemini (слышит и видит, кто говорит), а детектор рта
+        # только уточняет лицо, если согласен с ней; без подсказки Gemini — детектор рта
+        gx = target(a + i / fps)
+        if i in in_act or gx is None:
+            tx = talk[i] if talk[i] is not None else gx
+        else:
+            tx = talk[i] if talk[i] is not None and abs(talk[i] - gx) < 300 else gx
         faces = [f for f in _faces(g, sx) if f[1] >= 60]  # совсем мелкие — далёкий фон или ложные
         if tx is None:
             tx = last_face if last_face is not None else SRC_W / 2
@@ -329,7 +352,7 @@ def _follow(src: Path, a: float, b: float, cw: int, target) -> list[tuple[float,
 
 
 def _faces_lm(g) -> list[tuple]:
-    """YuNet: [(x носа, ширина лица, x0, y0, x1, y1 рта)] в пикселях кадра g (BGR)."""
+    """YuNet: [(x носа, ширина лица, x0, y0, x1, y1 рта, fx, fy, fw, fh лица)] в пикселях кадра g (BGR)."""
     yn = _yunet()
     if yn is None or g.ndim != 3:
         return []
@@ -340,20 +363,46 @@ def _faces_lm(g) -> list[tuple]:
         mx0, mx1 = min(r[10], r[12]), max(r[10], r[12])
         my = (r[11] + r[13]) / 2
         pw = max(6.0, (mx1 - mx0) * 0.35)
-        out.append((float(r[8]), float(r[2]), mx0 - pw, my - r[3] * 0.12, mx1 + pw, my + r[3] * 0.18))
+        out.append((float(r[8]), float(r[2]), mx0 - pw, my - r[3] * 0.12, mx1 + pw, my + r[3] * 0.18,
+                    float(r[0]), float(r[1]), float(r[2]), float(r[3])))
     return out
 
 
-def _talker(frames, sx: float, fps: float) -> list[float | None]:
-    """Кто сейчас говорит/орёт: у каждого лица меряем, как двигается рот (кадр к кадру), сглаживаем ~1 с и берём
-    самого «говорящего», если он явно активнее остальных. → x носа (1920) на каждый кадр или None (непонятно)."""
+def _env(src: Path, a: float, b: float, fps: float, n: int) -> np.ndarray:
+    """Громкость речи по кадрам (RMS полосы голоса 300–3000 Гц) — сверять, чей рот двигается в такт звуку."""
+    from .media import audio16k
+    try:
+        au = audio16k(src, a, b)
+    except Exception:
+        return np.zeros(n)
+    if not len(au):
+        return np.zeros(n)
+    sp = np.fft.rfft(au)
+    fr = np.fft.rfftfreq(len(au), 1 / 16000)
+    sp[(fr < 300) | (fr > 3000)] = 0
+    v = np.fft.irfft(sp, len(au))
+    hop = 16000 / fps
+    return np.array([float(np.sqrt(np.mean(v[int(k * hop):int((k + 1) * hop)] ** 2) + 1e-12)) if int(k * hop) < len(v)
+                     else 0.0 for k in range(n)])
+
+
+def _talker(frames, sx: float, fps: float, env=None, action: list | None = None) -> list[float | None]:
+    """Кто сейчас главный в кадре (07.12 — точнее):
+    1) ГОВОРИТ тот, у кого рот двигается сильнее, чем голова целиком (смех/кивки/жевание не путают), и В ТАКТ звуку
+       речи (корреляция с громкостью голоса env);
+    2) ДЕЙСТВИЕ важнее разговора: если кто-то двигается всем телом намного сильнее остальных (залез на стол, прыгает,
+       танцует, ломает) — камера на нём, даже если говорят другие. Такие отрезки пишутся в action [(i0, i1, x)].
+    → x носа (1920) на каждый кадр или None (непонятно)."""
     import cv2
 
-    tracks: list[dict] = []  # {x, last, energy: {кадр: e}, prev: патч рта}
+    tracks: list[dict] = []  # {x, last, mouth: {кадр: e}, body: {кадр: e}, prev, prevh}
     n = len(frames)
+    grays = [cv2.cvtColor(g, cv2.COLOR_BGR2GRAY) for g in frames]
+    small = [cv2.resize(x, (x.shape[1] // 2, x.shape[0] // 2)).astype(np.int16) for x in grays]
     for i, g in enumerate(frames):
-        gray = cv2.cvtColor(g, cv2.COLOR_BGR2GRAY)
-        for x, w, x0, y0, x1, y1 in _faces_lm(g):
+        gray = grays[i]
+        diff = np.abs(small[i] - small[i - 1]) if i else None  # движение всего кадра (для «действия»)
+        for x, w, x0, y0, x1, y1, fx, fy, fw, fh in _faces_lm(g):
             if w < 28:
                 continue
             x0, y0 = int(max(0, x0)), int(max(0, y0))
@@ -362,33 +411,88 @@ def _talker(frames, sx: float, fps: float) -> list[float | None]:
                 continue
             patch = cv2.resize(gray[y0:y1, x0:x1], (24, 12)).astype(np.float32)
             patch = (patch - patch.mean()) / (patch.std() + 6)
+            hx0, hy0 = int(max(0, fx)), int(max(0, fy))
+            hx1, hy1 = int(min(gray.shape[1], fx + fw)), int(min(gray.shape[0], fy + fh * 0.45))
+            head = cv2.resize(gray[hy0:max(hy0 + 2, hy1), hx0:max(hx0 + 2, hx1)], (24, 12)).astype(np.float32)
+            head = (head - head.mean()) / (head.std() + 6)
+            # щёки слева и справа от рта: двигаются вместе со ртом — это рука у лица/жевание, а не речь
+            cx0, cx1 = int(max(0, fx)), int(min(gray.shape[1], fx + fw))
+            ck = [gray[y0:y1, cx0:x0], gray[y0:y1, x1:cx1]]
+            ck = [cv2.resize(c, (8, 12)) for c in ck if c.shape[0] >= 3 and c.shape[1] >= 3]
+            cheek = np.hstack(ck).astype(np.float32) if ck else None
+            if cheek is not None:
+                cheek = (cheek - cheek.mean()) / (cheek.std() + 6)
             tr = min((t for t in tracks if abs(t["x"] - x) < max(40, w * 0.8) and i - t["last"] <= 3),
                      key=lambda t: abs(t["x"] - x), default=None)
             if tr is None:
-                tr = {"x": x, "last": i, "energy": {}, "prev": None}
+                tr = {"x": x, "last": i, "mouth": {}, "body": {}, "prev": None, "prevh": None, "prevc": None}
                 tracks.append(tr)
             if tr["prev"] is not None and i - tr["last"] == 1:
-                tr["energy"][i] = float(np.abs(patch - tr["prev"]).mean())
-            tr["x"], tr["last"], tr["prev"] = x, i, patch
+                em = float(np.abs(patch - tr["prev"]).mean())
+                eh = float(np.abs(head - tr["prevh"]).mean())
+                pc = tr.get("prevc")
+                ec = float(np.abs(cheek - pc).mean()) if cheek is not None and pc is not None and pc.shape == cheek.shape else 0.0
+                tr["mouth"][i] = max(0.0, em - 0.7 * max(eh, ec))  # рот минус движение головы/руки у лица
+            if diff is not None:  # тело: от макушки до ~4 лиц вниз, шириной ~2.6 лица
+                bx0, bx1 = int(max(0, (x - 1.3 * w) / 2)), int(min(diff.shape[1], (x + 1.3 * w) / 2))
+                by0, by1 = int(max(0, (fy - 0.3 * fh) / 2)), int(min(diff.shape[0], (fy + 4 * fh) / 2))
+                if bx1 > bx0 and by1 > by0:
+                    tr["body"][i] = float(diff[by0:by1, bx0:bx1].mean())
+            tr["x"], tr["last"], tr["prev"], tr["prevh"], tr["prevc"] = x, i, patch, head, cheek
     out: list[float | None] = [None] * n
     k = max(3, int(fps))  # окно ~1 с
-    cur = None
+    env = np.asarray(env if env is not None and len(env) >= n else np.zeros(n), dtype=float)
+    cur, act = None, None
+    speech = float(np.percentile(env, 90)) * 0.25 if env.any() else 0.0  # «кто-то говорит» — громче этого
+    since = 10 ** 6  # кадров с последней смены говорящего
     for i in range(n):
-        sc = []
+        since += 1
+        lo, hi = max(0, i - k), min(n, i + k + 1)
+        sc, bd = [], []
         for t in tracks:
-            e = [t["energy"][j] for j in range(max(0, i - k), min(n, i + k + 1)) if j in t["energy"]]
-            if len(e) >= k // 2:
-                xs = t["x"]
-                sc.append((float(np.mean(e)), xs, t))
+            js = [j for j in range(lo, hi) if j in t["mouth"]]
+            if len(js) >= k // 2:
+                e = np.array([t["mouth"][j] for j in js])
+                a_ = env[js]
+                c = float(np.corrcoef(e, a_)[0, 1]) if len(js) >= 4 and e.std() > 1e-6 and a_.std() > 1e-9 else 0.0
+                sc.append((float(e.mean()) * (1 + 1.5 * max(0.0, c)), t))
+            jb = [t["body"][j] for j in range(lo, hi) if j in t["body"]]
+            if len(jb) >= k // 2:
+                bd.append((float(np.mean(jb)), t))
+        # действие: тело одного намного подвижнее остальных (и само по себе заметно)
+        act_now = None
+        if bd:
+            bd.sort(key=lambda z: -z[0])
+            sec = bd[1][0] if len(bd) > 1 else 2.0
+            if bd[0][0] >= 15.0 and bd[0][0] > 2.0 * max(sec, 3.0):  # жесты рукой ~10, прыжок на стол 18–33
+                act_now = bd[0][1]
+        if act_now is not None:
+            act = act_now
+        elif act is not None:  # действие кончилось — держим ещё ~1 с, чтобы не дёргаться
+            jb = [act["body"][j] for j in range(lo, hi) if j in act["body"]]
+            if not jb or np.mean(jb) < 8.0:
+                act = None
+        if act is not None:
+            out[i] = act["x"] * sx
+            if action is not None:
+                if action and action[-1][1] == i - 1 and abs(action[-1][2] - act["x"] * sx) < 300:
+                    action[-1] = (action[-1][0], i, act["x"] * sx)
+                else:
+                    action.append((i, i, act["x"] * sx))
+            continue
         if not sc:
             continue
         sc.sort(key=lambda z: -z[0])
         best = sc[0]
         second = sc[1][0] if len(sc) > 1 else 0.0
-        if len(sc) == 1 or best[0] > second * 1.35:  # явно он говорит
-            cur = best[2]
+        talking = float(env[lo:hi].mean()) > speech  # в тишине (смех, паузы) говорящего не меняем
+        if cur is None or (best[1] is not cur and talking and (len(sc) == 1 or best[0] > second * 1.35)
+                           and (since >= 1.5 * fps or best[0] > second * 2.2)):  # явно он, и не чаще раза в 1,5 с
+            if best[1] is not cur:
+                since = 0
+            cur = best[1]
         if cur is not None:
-            near = [f for f in range(max(0, i - k), min(n, i + k + 1)) if f in cur["energy"]]
+            near = [f for f in range(lo, hi) if f in cur["mouth"]]
             out[i] = cur["x"] * sx if near else None
     return out
 
