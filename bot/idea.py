@@ -136,17 +136,7 @@ HELP = ("💡 <b>Своя идея</b> — монтирую из твоего м
 
 # ---------- скачивание и подготовка ----------
 def _download(file_id: str, dest: Path) -> Path:
-    tok = os.environ["TELEGRAM_BOT_TOKEN"]
-    r = httpx.get(f"https://api.telegram.org/bot{tok}/getFile", params={"file_id": file_id}, timeout=60)
-    j = r.json()
-    if not j.get("ok"):
-        raise RuntimeError(f"Telegram не отдал файл: {j.get('description', r.status_code)}")
-    url = f"https://api.telegram.org/file/bot{tok}/{j['result']['file_path']}"
-    with httpx.stream("GET", url, timeout=300) as resp, dest.open("wb") as fh:
-        resp.raise_for_status()
-        for chunk in resp.iter_bytes(1 << 20):
-            fh.write(chunk)
-    return dest
+    return telegram.download(file_id, dest)
 
 
 def probe(path: Path) -> tuple[int, int, bool]:

@@ -1162,9 +1162,36 @@ def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = 
     else:
         jobs = {"tiktok": (plain, main, out / f"{base}_clean.mp4", cfg),
                 "youtube": (plain, main, out / f"{base}_clean_youtube.mp4", cfg, beeps)}
+    # пики во времени ГОТОВОГО YouTube-ролика (с баннером посередине) — для правки пика кнопкой «🔇 Пик»
+    global LAST_YT
+    if with_banner:
+        d, bd = duration(main), duration(ROOT / b["youtube"])
+        mid = round(min((d + bd) / 2, d - 1.0), 3)
+        LAST_YT = [[round(x if x < mid else x + bd, 3), round(y if x < mid else y + bd, 3), str(w)]
+                   for x, y, w in beeps]
+    else:
+        LAST_YT = [[round(x, 3), round(y, 3), str(w)] for x, y, w in beeps]
     with ThreadPoolExecutor(max_workers=3) as ex:  # три кодирования одновременно — втрое быстрее
         fut = {k: ex.submit(j[0], *j[1:]) for k, j in jobs.items()}
         return {k: f.result() for k, f in fut.items()}
+
+
+LAST_YT: list | None = None  # пики последнего versions() во времени готового YouTube-ролика
+
+
+def rebleep(src: Path, beeps: list, out: Path) -> Path:
+    """Готовое видео без пика (версия TikTok — та же лента, что у YouTube) → то же видео с пиками beeps
+    [(с, по, слово)] в его собственном времени. Картинка копируется как есть — секунды, а не минуты."""
+    d = duration(src)
+    af = "aformat=sample_rates=44100:channel_layouts=stereo"
+    fc = f"[0:a]{af}[aout]"
+    if beeps:
+        en = "+".join(f"between(t,{float(x):.3f},{float(y):.3f})" for x, y, *_ in beeps)
+        fc = (f"[0:a]{af},volume='if({en},0,1)':eval=frame[am0];sine=f=1000:d={d + 1:.2f},volume=0.25,{af},"
+              f"volume='if({en},1,0)':eval=frame[sn];[am0][sn]amix=inputs=2:duration=first:normalize=0[aout]")
+    _run(["-i", str(src), "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-map_metadata", "-1", str(out)], "пик")
+    return out
 
 
 def raw_clip(src: Path, a: float, b: float, out: Path, cfg: dict) -> Path:

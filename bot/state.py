@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from datetime import timedelta
 from pathlib import Path
 
 from .util import ROOT, utcnow
+
+LOCK = threading.RLock()  # быстрый поток кнопок и главный поток пишут состояние по очереди
 
 PATH = ROOT / "state.json"
 
@@ -38,6 +41,10 @@ class State:
         return cls(json.loads(PATH.read_text(encoding="utf-8"))) if PATH.exists() and PATH.stat().st_size else cls()
 
     def save(self) -> None:
+        with LOCK:
+            self._save()
+
+    def _save(self) -> None:
         month = (utcnow() - timedelta(days=60)).isoformat()
         self.used = [u for u in self.used if u["ts"] >= month]
         self.beats = [b for b in self.beats if b["ts"] >= month]

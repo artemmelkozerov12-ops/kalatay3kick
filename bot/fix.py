@@ -36,6 +36,7 @@ EDIT = {
         "extra_bleeps": {"type": "array", "items": _SPAN}, "no_bleeps": {"type": "array", "items": {"type": "string"}},
         "title": {"type": "string"}, "drop": {"type": "array", "items": {"type": "integer"}},
         "whats": {"type": "array", "items": {"type": "string"}},
+        "style": {"type": "string", "enum": ["punch", "freeze", "replay", "clean"]},
         "answer": {"type": "string"},
     },
     "required": ["answer"],
@@ -181,6 +182,8 @@ def apply(d: dict, e: dict, dur: float) -> dict:
     st = [x for x in (_span(y, dur) for y in e.get("story") or []) if x]
     if st and st != d.get("story"):
         d["story"], d["setup_at"], d["punch_at"] = st, None, None  # границы задал пользователь
+    if e.get("style") in ("punch", "freeze", "replay", "clean"):
+        d["style"] = e["style"]
     if isinstance(e.get("zoom_at"), (int, float)) and 0 <= e["zoom_at"] < dur:
         d["zoom_at"] = float(e["zoom_at"])
     if isinstance(e.get("framing"), dict) and e["framing"].get("mode") in ("faces", "point", "wide", "close"):
@@ -203,7 +206,7 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
         words = transcribe.words(src, cfg)
         d = dict(rec["d"])
         cur = {k: d.get(k) for k in ("caption", "hooks_alt", "hook", "story", "zoom_at", "framing", "tiktok_desc",
-                                     "youtube_title")}
+                                     "youtube_title", "style")}
         cur["framing"] = cur["framing"] or {"mode": "faces", "x": 0.5}
         cur["camera"] = d.get("camera") or []
         prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")  # Gemini видит, где что происходит (удар, монитор)
@@ -226,7 +229,9 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
         if cfg["edit"].get("split") and (d.get("layout") == "screen" or lay) and \
                 (frame or {}).get("mode") not in ("wide", "close", "point"):
             frame = {"mode": "split", "x": 0.5}
-        main = edit.render(src, p, caption, WORK / f"{base}_main.mp4", cfg, end_text=rec.get("end_text", ""),
+        style = str(d.get("style") or "punch")
+        pr = p if style == "punch" else dict(p, zoom_src=None)  # удар зума — только в «punch», как в main
+        main = edit.render(src, pr, caption, WORK / f"{base}_main.mp4", cfg, end_text=rec.get("end_text", ""),
                            names=bool(cfg["formats"].get("names")), frame=frame,
                            shots=None if (frame or {}).get("mode") == "split" else edit.shots_of(d, dur),
                            dark=d.get("dark") if cfg["edit"].get("dark", True) else None, react=d.get("react"))
@@ -236,7 +241,9 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
         exact = [w for w in exact if re.sub(r"[^\w]", "", w[0].lower()) not in keep]
         extra = [("*", x["start"] - 0.1, x["end"] + 0.1) for x in (_span(y, dur) for y in e.get("extra_bleeps") or [])
                  if x]
-        beeps = edit.bleeps(p, exact + edit.curse_words(d) + extra, cfg)
+        tp = edit.timeline_map(p, float(cfg["edit"]["speed"]))(p["zoom_src"]) if p.get("zoom_src") else None
+        sty = edit.stylize(main, style, tp, cfg)  # стоп-кадр / повтор на панчлайне — по просьбе
+        beeps = edit.shift_beeps(edit.bleeps(p, exact + edit.curse_words(d) + extra, cfg), sty)
         files = edit.versions(main, beeps, cfg, base,
                               users.profile(state, cfg, rec.get("to", users.OWNER))["banner"])
         main.unlink(missing_ok=True)
@@ -275,8 +282,8 @@ def subs(rec: dict, state: State, cfg: dict, brain: Brain, http: Http, alt: bool
         a = max(0.0, min(float(x["start"]) for x in st) - 2) if st else 0.0
         b = max(float(x["end"]) for x in st) + 2 if st else dur
         if not alt and rec.get("subs_words"):  # правка автора по номерам — его слова, без нового распознавания
-            fixed = [tuple(w) for w in rec["subs_words"]]
-            words = [w[:3] for w in fixed]
+            fixed = [tuple(w[:4]) for w in rec["subs_words"]]
+            words = [tuple(w[:3]) for w in rec["subs_words"] if len(w) < 5]  # вставленные автором — не для резов
         else:
             words = transcribe.words(src, cfg, "exact", a=a, b=b)
             prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")
@@ -297,12 +304,18 @@ def subs(rec: dict, state: State, cfg: dict, brain: Brain, http: Http, alt: bool
         out = edit.versions(main, beeps, cfg, base, users.profile(state, cfg, rec.get("to", users.OWNER))["banner"])
         main.unlink(missing_ok=True)
         if alt:
+            edit.LAST_YT = None
             for k, f in out.items():
                 if k != "tiktok":
                     f.unlink(missing_ok=True)
             return out["tiktok"]
         used = [tuple(w) if len(w) > 3 else (w[0], w[1], w[2], False) for w in (fixed or words)]
-        rec["subs_words"] = [list(w) for w in used]
+        if rec.get("subs_words"):  # пометку «вставлено автором» сохраняем
+            ins = {(str(w[0]), float(w[1])) for w in rec["subs_words"] if len(w) > 4}
+            rec["subs_words"] = [list(w) + (["ins"] if (str(w[0]), float(w[1])) in ins else []) for w in used]
+        else:
+            rec["subs_words"] = [list(w) for w in used]
+        edit.LAST_YT = None  # версия с субтитрами идёт мимо send_now — её пики не должны прилипнуть к другому ролику
         return out, edit.subtitle_index(p, used, c2)  # все версии + (номер слова, время в ролике, слово)
     finally:
         src.unlink(missing_ok=True)

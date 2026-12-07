@@ -102,12 +102,26 @@ def pairs(files: dict, caps: list[str]) -> list:
     return out
 
 
+def _yt(recipe: dict) -> dict:
+    """Пики последнего монтажа (время готового YouTube-ролика) → в рецепт: по ним кнопка «🔇 Пик»."""
+    from . import edit
+    if "yt_beeps" not in recipe and edit.LAST_YT is not None:
+        recipe = dict(recipe, yt_beeps=edit.LAST_YT)
+    edit.LAST_YT = None
+    return recipe
+
+
 def send_now(state: State, files: dict, caps: list[str], title: str, recipe: dict, label: str = "") -> bool:
+    recipe = _yt(recipe)
     telegram.use(users.chats(state).get(recipe.get("to", users.OWNER), ""))
     ids = telegram.album(pairs(files, caps))
     if not ids:
         telegram.message(f"⚠️ не смог отправить «{title[:60]}»: {telegram.last_error}")
         return False
+    vids = list(telegram.last_files)
+    yi = 2 if "instagram" in files else 1  # порядок как в pairs(): TikTok, [Instagram], YouTube, [исходник]
+    if len(vids) > yi and len(ids) > yi:  # чистая версия (TikTok — та же лента без пика) и сообщение YouTube
+        recipe = dict(recipe, src_file=vids[0], yt_msg=ids[yi])
     ids.append(telegram.posted_buttons(f"{title} {label}".replace("*", "").strip()))
     register(state, ids, recipe)
     return True
@@ -116,6 +130,7 @@ def send_now(state: State, files: dict, caps: list[str], title: str, recipe: dic
 def ship(state: State, cfg: dict, files: dict, caps: list[str], title: str, recipe: dict, send: bool,
          label: str = "") -> bool:
     """Готовый ролик (3 версии) → в утреннюю очередь или сразу в Telegram. True — ролик не потерян."""
+    recipe = _yt(recipe)
     if not send:
         return True
     if state.flags.get("order") and recipe.get("to", users.OWNER) == users.OWNER:  # заказ «найди …» — сразу
@@ -231,7 +246,7 @@ def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, use
         if all(p.exists() for p in paths):
             files = dict(zip(it.get("keys") or ("tiktok", "instagram", "youtube"), paths))
             caps = [f"🗓 <b>{i}/{len(q)}</b>\n{c}" for c in it["caps"]]
-            if not send_now(state, files, caps, it["title"], it["recipe"], it.get("label", "")):
+            if not send_now(state, files, caps, it["title"], dict({"yt_beeps": None}, **it["recipe"]), it.get("label", "")):
                 break  # Telegram не принял — оставим в очереди и попробуем позже
             sent += 1
         else:

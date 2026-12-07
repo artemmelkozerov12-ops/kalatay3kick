@@ -21,10 +21,10 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users
+from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users
 from .brain import Brain, fix_letters, fix_spelling
 from .media import loudness_track
-from .state import State
+from .state import LOCK, State
 from .util import ROOT, Http, load_config, load_dotenv, log, push_state, utcnow
 
 WORK, OUT = ROOT / "work", ROOT / "out"
@@ -622,6 +622,131 @@ _FUT: dict = {}
 CTX: dict = {}  # state, cfg, brain, http, send — для tick()
 
 
+def fast_wants(m: dict) -> bool:
+    """Это быстрое дело (сделать сразу, в отдельном потоке, не дожидаясь конца монтажа)?"""
+    if any(k in m for k in ("liked", "altpick", "link", "bad", "clean", "beep")):
+        return True
+    state = CTX.get("state")
+    if state and m.get("text") and m.get("reply_to"):  # ответ на список пиков или на «почему плохо?»
+        k = users.pk(m.get("user", users.OWNER), m["reply_to"])
+        return k in state.flags.get("beep_lists", {}) or k in state.bad_prompts
+    return False
+
+
+def fast_handle(m: dict) -> None:
+    """Быстрые кнопки: «Выложено», «Плохо», «Исправить» (связка вопроса), «Удалить невыложенные», «🔇 Пик»."""
+    state, cfg = CTX["state"], CTX["cfg"]
+    user = m.get("user", users.OWNER)
+    chat = users.chats(state).get(user, "")
+    telegram.use(chat)
+    pk = lambda mid: users.pk(user, mid)
+    if "link" in m:
+        with LOCK:
+            if pk(m["to"]) in state.posts:
+                state.posts[pk(m["link"])] = state.posts[pk(m["to"])]
+                state.save()
+        return
+    if "bad" in m:
+        with LOCK:
+            pid = state.posts.get(pk(m["to"]))
+            if pid:
+                state.bad_prompts[pk(m["bad"])] = pid
+                taste.add(state, pid, "bad")
+                state.save()
+        return
+    if "altpick" in m:
+        with LOCK:
+            pid = state.posts.get(pk(m["altpick"]))
+            if pid:
+                taste.add(state, pid, "good", "автор выбрал ВТОРОЙ вариант хука: «" +
+                          str((state.recipes[pid]["d"].get("hook2") or {}).get("caption", "")) + "» вместо «" +
+                          str(state.recipes[pid]["d"].get("caption", "")) + "»")
+                ids = state.recipes.get(pid, {}).get("ids", [])
+                state.save()
+        if pid:
+            telegram.delete(ids, chat)
+        return
+    if "liked" in m:
+        with LOCK:
+            pid = state.posts.get(pk(m["liked"]))
+            if not pid:
+                return
+            if pid in state.recipes:
+                state.recipes[pid]["posted"] = bool(m["on"])
+            taste.add(state, pid, "good") if m["on"] else taste.remove(state, pid, "good")
+            ids = state.recipes.get(pid, {}).get("ids", []) or [m["liked"]]
+            state.save()
+        if m["on"]:  # выложил — ролик из чата убираем сразу (в базе вкуса он остаётся)
+            telegram.delete(ids, chat)
+            if user == users.OWNER:
+                q = telegram.ask("👍 Учёл. Кинь ссылку на выложенный ролик (ответом) — буду следить за "
+                                 "просмотрами и учиться на зрителях. Не хочешь — просто пропусти.", 0, "ссылка на TikTok")
+                if q:
+                    with LOCK:
+                        state.posts[pk(q)] = pid
+                        state.save()
+        return
+    if "clean" in m:
+        with LOCK:
+            n, k = deliver.clean(state, cfg, user, m["clean"])
+            state.save()
+        telegram.delete([m["mid"]], chat)
+        d = m["clean"]
+        telegram.reply(f"🗑 За {d[8:10]}.{d[5:7]}: удалил невыложенных роликов — {n}"
+                       + ("" if n else " (нечего удалять или старше 48 ч — Telegram не даёт)"))
+        log(f"🗑 чистка за {d} ({user}): роликов {n}, сообщений {k}")
+        return
+    if "beep" in m:  # «🔇 Пик» → список пиков с миллисекундами
+        pid = state.posts.get(pk(m["beep"]))
+        rec = state.recipes.get(pid) if pid else None
+        if not bleep.can(rec):
+            telegram.reply("🔇 Для этого ролика правка пика недоступна (он сделан до 07.12). У новых роликов — работает.",
+                           m["beep"])
+            return
+        lid = telegram.reply(bleep.listing(rec), m["beep"])
+        if lid:
+            with LOCK:
+                state.flags.setdefault("beep_lists", {})[pk(lid)] = pid
+                rec.setdefault("ids", []).append(lid)
+                state.posts[pk(lid)] = pid
+                state.save()
+        return
+    if pk(m["reply_to"]) in state.bad_prompts:  # «почему плохо?» → комментарий в базу, ролик — из чата сразу
+        with LOCK:
+            pid = state.bad_prompts.pop(pk(m["reply_to"]), None)
+            if pid:
+                taste.add(state, pid, "bad", m["text"])
+            ids = state.recipes.get(pid, {}).get("ids", []) if pid else []
+            state.save()
+        telegram.delete(ids + [m["reply_to"], m["id"], m.get("ack", 0)], chat)
+        return
+    # ответ на список пиков → перепикать YouTube-версию
+    lid = m["reply_to"]
+    pid = state.flags.get("beep_lists", {}).get(pk(lid))
+    rec = state.recipes.get(pid) if pid else None
+    if not bleep.can(rec):
+        telegram.reply("⚠️ Не нашёл этот ролик — правка пика недоступна.", m["id"])
+        return
+    new, n, bad = bleep.apply(rec["yt_beeps"], m["text"])
+    if not n:
+        telegram.reply("Не понял правку пика. Примеры: «2 12.300-12.950», «-2», «+ 14.200-14.700», «2 +0.1», "
+                       "«все шире 0.05».", m["id"])
+        return
+    rec["yt_title"] = rec.get("yt_title") or (rec.get("d") or {}).get("youtube_title", "")
+    mid, err = bleep.rebuild(rec, new, lid)
+    if not mid:
+        telegram.reply(f"⚠️ Не получилось перепикать: {html.escape(err)}", m["id"])
+        return
+    telegram.delete([rec["yt_msg"], m["id"], m.get("ack", 0)], chat)
+    with LOCK:
+        rec.update(yt_beeps=new, yt_msg=mid)
+        rec.setdefault("ids", []).append(mid)
+        state.posts[pk(mid)] = pid
+        state.save()
+    telegram.edit_text(lid, bleep.listing(rec) + ("\n\n⚠️ Не понял: " + html.escape("; ".join(bad)) if bad else ""))
+    log(f"🔇 перепик ({user}): правок {n}, пиков {len(new)}")
+
+
 def tick() -> None:
     """Дела, которые не ждут конца монтажа: утренняя пачка в 7:00 и правки роликов по просьбе пользователя."""
     if not CTX.get("send"):
@@ -751,31 +876,13 @@ def tick() -> None:
                 rec = state.recipes[spid]
                 ch = 0
                 times = rec.get("subs_times") or []
-                for ln in m["text"].splitlines():
-                    tm_ = re.match(r"^\s*(\d{1,2})[:.,](\d{1,2})\s+(.+?)\s*$", ln)
-                    if tm_ and times:  # «0:13 козел» / «13:15 козел» / «13.2 козел» — по тайм-коду
-                        x, y = int(tm_.group(1)), tm_.group(2)
-                        t = x * 60 + int(y) if ":" in ln.split()[0] and x * 60 + int(y) <= times[-1] + 2 \
-                            else x + int(y) / (10 ** len(y))
-                        n = min(range(len(times)), key=lambda k: abs(times[k] - t) + (0.15 if times[k] > t + 0.05 else 0))
-                        wi = rec["subs_map"][n]
-                        if 0 <= wi < len(rec["subs_words"]):
-                            rec["subs_words"][wi][0] = tm_.group(3)
-                            ch += 1
-                        continue
-                    mm = re.match(r"^\s*(\d+)[.)]?\s+(.+?)\s*$", ln)
-                    n = int(mm.group(1)) - 1 if mm else -1
-                    if mm and 0 <= n < len(rec.get("subs_map", [])):
-                        wi = rec["subs_map"][n]
-                        if 0 <= wi < len(rec["subs_words"]):
-                            rec["subs_words"][wi][0] = mm.group(2)
-                            ch += 1
+                ch = subs_edit(rec, m["text"])
                 if ch:
                     telegram.delete([m["id"], m.get("ack", 0)])
                     send_subs(rec, spid, state, cfg, pk)
                 else:
-                    telegram.reply("Не понял правку. Пиши так: «0:13 козел» (тайм-код и слово) или «12 козел» "
-                                   "(номер из списка и слово).", m["id"])
+                    telegram.reply("Не понял правку. Примеры: «0:13 козел» или «12 козел» — заменить слово; "
+                                   "«-12» или «-0:13» — убрать слово; «+0:13.5 козел» — вставить слово.", m["id"])
                 state.save()
                 push_state()
                 continue
@@ -847,6 +954,52 @@ def tick() -> None:
         telegram.use("")
 
 
+def _tc(tok: str, last: float) -> float | None:
+    """Тайм-код из правки субтитров: «0:13», «0:13.5», «13.2», «13:15» (= 13,15 с, если ролик короче 13 минут)."""
+    m = re.fullmatch(r"(\d{1,2}):(\d{1,2}(?:[.,]\d+)?)", tok)
+    if m:
+        t = int(m.group(1)) * 60 + float(m.group(2).replace(",", "."))
+        return t if t <= last + 2 else float(f"{m.group(1)}.{m.group(2).replace(',', '').replace('.', '')}")
+    m = re.fullmatch(r"\d{1,3}[.,]\d+", tok)
+    return float(tok.replace(",", ".")) if m else None
+
+
+def subs_edit(rec: dict, text: str) -> int:
+    """Правка субтитров ответом на список слов. → сколько правок.
+    «12 слово» / «0:13 слово» — заменить; «-12» / «-0:13» — убрать; «+0:13.5 слово» — вставить новое слово."""
+    words, times, smap = rec["subs_words"], rec.get("subs_times") or [], rec.get("subs_map") or []
+    last = times[-1] if times else 0.0
+    near = lambda t: min(range(len(times)), key=lambda k: abs(times[k] - t) + (0.15 if times[k] > t + 0.05 else 0))
+    ch = 0
+    for ln in [x.strip() for x in text.splitlines() if x.strip()]:
+        ins = ln.startswith("+")
+        rm = ln.startswith("-") and not ins
+        body = ln.lstrip("+-").strip()
+        tok, _, rest = body.partition(" ")
+        rest = rest.strip()
+        n = None
+        t = _tc(tok, last)
+        if t is not None and times:
+            n = near(t)
+        elif tok.rstrip(".)").isdigit() and 0 <= int(tok.rstrip(".)")) - 1 < len(smap):
+            n = int(tok.rstrip(".)")) - 1
+        if n is None or not (0 <= smap[n] < len(words)):
+            continue
+        wi = smap[n]
+        if rm:
+            words[wi][0] = ""  # пустое слово в субтитрах не показывается (время остаётся — монтаж не меняется)
+            ch += 1
+        elif ins and rest and t is not None:  # время ролика → время куска (через ближайшее слово)
+            s0 = float(words[wi][1]) + (t - times[n])
+            words.append([rest, round(s0, 2), round(s0 + 0.4, 2), False, "ins"])
+            ch += 1
+        elif rest and not ins:
+            words[wi][0] = rest
+            ch += 1
+    words.sort(key=lambda w: float(w[1]))
+    return ch
+
+
 def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) -> bool:
     """Версия ролика с субтитрами: все 3 платформы одним альбомом + сообщение со словами (номер · время · слово).
     Ответ на него «12 правильное слово» → бот перемонтирует с исправлением. Старая версия с субтитрами убирается."""
@@ -864,7 +1017,7 @@ def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) ->
     ids = telegram.album(deliver.pairs(files, caps))
     for f in files.values():
         f.unlink(missing_ok=True)
-    lines = [f"{n}. <code>{int(t // 60)}:{t % 60:04.1f}</code> {html.escape(w)}" for n, (_, t, w) in enumerate(idx, 1)]
+    lines = [f"{n}. <code>{int(t // 60)}:{t % 60:04.1f}</code> {html.escape(w) or '<i>(убрано)</i>'}" for n, (_, t, w) in enumerate(idx, 1)]
     head = ("🔤 <b>Слова субтитров</b> (номер · тайм-код · слово). Есть ошибка — <b>ответь на это сообщение</b>:\n"
             "• по тайм-коду: «0:13 козел» (или «13.2 козел»)\n• или по номеру: «12 козел»\n"
             "Можно несколько строк. Цвет — кнопками внизу. Переделаю.\n\n")
@@ -971,6 +1124,7 @@ def run() -> int:
     telegram.allowed = {v: u for u, v in users.chats(state).items() if v}  # кому бот отвечает
     deliver.prune(state)
     if send:
+        telegram.fast, telegram.fast_wants = fast_handle, fast_wants  # быстрые кнопки — сразу, отдельным потоком
         telegram.listen_buttons()  # кнопки «куда выложено» и правки ответом на ролик
     log("режим: " + (f"утренняя пачка в {s['deliver_at']} (в очереди {len(state.queue)})" if deliver.morning(cfg)
                      else "присылаю сразу"))
