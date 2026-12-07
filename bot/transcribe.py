@@ -3,6 +3,7 @@
 - exact: точная модель только для готового ролика — от неё зависит пик мата в версии для YouTube."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .media import audio16k
@@ -76,7 +77,7 @@ def words(path: Path, cfg: dict, kind: str = "fast", a: float | None = None,
         g = _groq(au, cfg)
         if g is not None:
             off = a or 0.0
-            return [(w, round(s + off, 2), round(e + off, 2)) for w, s, e in g]
+            return drop_hallucinations([(w, round(s + off, 2), round(e + off, 2)) for w, s, e in g])
     beam = int(cfg["whisper"]["fast_beam"] if kind == "fast" else 5)
     m = model(cfg, kind)
     seg, info = m.transcribe(au, word_timestamps=True, beam_size=beam, initial_prompt=PROMPT,
@@ -88,8 +89,37 @@ def words(path: Path, cfg: dict, kind: str = "fast", a: float | None = None,
         seg, _ = m.transcribe(au, word_timestamps=True, beam_size=beam, initial_prompt=PROMPT, language=lang,
                               vad_filter=kind == "fast", condition_on_previous_text=False)
     off = a or 0.0
-    return [(w.word.strip(), round(w.start + off, 2), round(w.end + off, 2))
-            for s in seg for w in s.words if w.word.strip()]
+    return drop_hallucinations([(w.word.strip(), round(w.start + off, 2), round(w.end + off, 2))
+                                for s in seg for w in s.words if w.word.strip()])
+
+
+# известные выдумки Whisper на шуме/музыке (титры из фильмов, на которых его учили) — в субтитры не пускаем
+_HALLU = re.compile(r"редактор субтитров|корректор|субтитры (сделал|создавал|подготовил)|продолжение следует|"
+                    r"dimatorzok|amara\.org|спасибо за просмотр|подписывайтесь на канал|дякую за перегляд", re.I)
+
+
+def drop_hallucinations(ws: list[tuple[str, float, float]]) -> list[tuple[str, float, float]]:
+    """Вырезать фразы-выдумки Whisper: ищем их в тексте и убираем слова, попавшие в найденный кусок."""
+    text, spans = "", []
+    for w, a, b in ws:
+        spans.append((len(text), len(text) + len(w)))
+        text += w + " "
+    bad = [(m.start(), m.end()) for m in _HALLU.finditer(text)]
+    if not bad:
+        return ws
+    # фраза-выдумка обычно занимает всю «реплику» — убираем слова от найденного места до конца этой реплики (до паузы 1 с)
+    drop = set()
+    for s0, e0 in bad:
+        idx = [i for i, (x0, x1) in enumerate(spans) if x1 > s0 and x0 < e0]
+        if not idx:
+            continue
+        i0, i1 = idx[0], idx[-1]
+        while i0 > 0 and ws[i0][1] - ws[i0 - 1][2] < 1.0 and i0 > idx[0] - 3:
+            i0 -= 1
+        while i1 + 1 < len(ws) and ws[i1 + 1][1] - ws[i1][2] < 1.0 and i1 < idx[-1] + 4:
+            i1 += 1
+        drop |= set(range(i0, i1 + 1))
+    return [w for i, w in enumerate(ws) if i not in drop]
 
 
 def as_text(ws: list[tuple[str, float, float]]) -> str:

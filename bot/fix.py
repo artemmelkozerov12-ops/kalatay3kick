@@ -287,7 +287,7 @@ def subs(rec: dict, state: State, cfg: dict, brain: Brain, http: Http, alt: bool
         else:
             words = transcribe.words(src, cfg, "exact", a=a, b=b)
             prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")
-            fixed = None if alt else brain.fix_words(prx, words)
+            fixed = None if alt else brain.fix_words(prx, words, str(d.get("gist") or d.get("why") or ""))
             prx.unlink(missing_ok=True)
         p = edit.plan(d, words, cfg, dur)
         if not p:

@@ -212,7 +212,7 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
                                                            b=max(y for _, y in segs) + 0.5)
     if cfg["edit"].get("subtitles") and exact:  # субтитры: слова Whisper правит Gemini, которая слышит звук
         prx = edit.proxy(src, WORK / f"{base}_subs_360.mp4")
-        fixed = brain.fix_words(prx, exact)
+        fixed = brain.fix_words(prx, exact, str(d.get("gist") or d.get("why") or ""))
         prx.unlink(missing_ok=True)
         if fixed:
             exact = fixed

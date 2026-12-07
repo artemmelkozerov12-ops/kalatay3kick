@@ -100,6 +100,110 @@ def fix_spelling(text: str, cfg: dict) -> str:
     return text
 
 
+def _norm(w: str) -> str:
+    """Для сравнения слов Whisper и Gemini: без регистра и знаков, укр/рус буквы сведены (і/и/ї → и, є/е/э → е)."""
+    w = re.sub(r"[^\w]", "", w.lower())
+    return w.translate(str.maketrans({"і": "и", "ї": "и", "ы": "и", "й": "и", "є": "е", "э": "е", "ё": "е", "ґ": "г",
+                                      "ь": "", "ъ": ""}))
+
+
+def align_words(lines: list, words: list, cfg: dict) -> list:
+    """Фразы Gemini [{start, end, text, key}] + слова Whisper [(слово, с, по)] → [(слово, с, по, ключевое)].
+    Слово Gemini берёт время похожего слова Whisper рядом (якорь); остальные — между якорями / по фразе."""
+    from difflib import SequenceMatcher
+
+    wn = [(_norm(w), a, b) for w, a, b in words]
+    out = []
+    used = -1
+    for ln in sorted((x for x in lines if isinstance(x, dict)), key=lambda x: float(x.get("start") or 0)):
+        try:
+            s, e = float(ln["start"]), float(ln["end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        toks = re.sub(r"[^\w*' -]", " ", str(ln.get("text", ""))).split()
+        if not toks:
+            continue
+        e = max(e, s + 0.25 * len(toks))
+        key = _norm(str(ln.get("key") or ""))
+        tm: list = [None] * len(toks)
+        wi: list = [None] * len(toks)  # номер слова Whisper-якоря
+        first = used + 1  # слова Whisper этой фразы — не раньше, чем после якорей прошлой
+        for i, t in enumerate(toks):  # якоря: похожее слово Whisper в окне фразы ±1,5 с, по порядку
+            nt = _norm(t)
+            best, bi = 0.0, None
+            for j in range(used + 1, len(wn)):
+                n, a, b = wn[j]
+                if a > e + 1.5:
+                    break
+                if a < s - 1.5:
+                    continue
+                q = SequenceMatcher(None, nt, n).ratio() if nt and n else 0.0
+                if q > best:
+                    best, bi = q, j
+            if bi is not None and (best >= 0.6 if min(len(nt), len(wn[bi][0])) > 3 else best == 1.0):  # короткие — точно
+                tm[i], wi[i] = (wn[bi][1], wn[bi][2]), bi
+                used = bi
+        # повтор слова без своего якоря («як як») — заикание модели, а не речь: убираем
+        keep = [i for i in range(len(toks)) if not (i and tm[i] is None and _norm(toks[i]) == _norm(toks[i - 1]))]
+        toks, tm, wi = [toks[i] for i in keep], [tm[i] for i in keep], [wi[i] for i in keep]
+        # фраза в основном совпала с Whisper (≥60% слов) — значит, он её расслышал: спорные слова МЕЖДУ совпадениями
+        # берём у него (на чистой речи он точнее), а где Whisper провалил фразу (крик, хор) — слова Gemini
+        if sum(x is not None for x in wi) >= 0.6 * len(toks):
+            nt, ntm, nwi, i = [], [], [], 0
+            while i < len(toks):
+                if wi[i] is not None:
+                    nt.append(toks[i]); ntm.append(tm[i]); nwi.append(wi[i]); i += 1
+                    continue
+                k = i
+                while k < len(toks) and wi[k] is None:
+                    k += 1
+                j0 = wi[i - 1] if i > 0 else None
+                j1 = wi[k] if k < len(toks) else None
+                if j0 is None:  # начало фразы: слова Whisper до первого якоря, но в пределах фразы
+                    gap = [j for j in range(first, j1) if wn[j][1] >= s - 0.5]
+                elif j1 is None:  # конец фразы
+                    gap = [j for j in range(j0 + 1, len(wn)) if wn[j][1] <= e + 0.3 and
+                           (j == j0 + 1 or wn[j][1] - wn[j - 1][2] < 1.0)]
+                    gap = gap[:2 * (k - i) + 1]
+                else:
+                    gap = list(range(j0 + 1, j1))
+                if gap and len(gap) <= 2 * (k - i) + 1:
+                    for j in gap:
+                        nt.append(words[j][0]); ntm.append((words[j][1], words[j][2])); nwi.append(j)
+                else:
+                    nt += toks[i:k]; ntm += tm[i:k]; nwi += wi[i:k]
+                i = k
+            toks, tm, wi = nt, ntm, nwi
+            toks = [x for x in (re.sub(r"[^\w*' -]", "", t) for t in toks)]
+            keep = [i for i, t in enumerate(toks) if t.strip()]
+            toks, tm, wi = [toks[i] for i in keep], [tm[i] for i in keep], [wi[i] for i in keep]
+        # без якорей: время делим между соседними якорями (или по фразе) пропорционально длине слов
+        i = 0
+        while i < len(toks):
+            if tm[i] is not None:
+                i += 1
+                continue
+            k = i
+            while k < len(toks) and tm[k] is None:
+                k += 1
+            lo = tm[i - 1][1] if i > 0 else (s if k == len(toks) or s < tm[k][0] - 0.1 else
+                                             max(0.0, tm[k][0] - 0.25 * (k - i)))
+            hi = tm[k][0] if k < len(toks) else max(lo + 0.2 * (k - i), e)
+            tot = sum(len(x) for x in toks[i:k]) or 1
+            cur = lo
+            for q in range(i, k):
+                d = (hi - lo) * len(toks[q]) / tot
+                tm[q] = (cur, cur + d)
+                cur += d
+            i = k
+        marked = False
+        for t, (a, b) in zip(toks, tm):
+            k = bool(key) and not marked and _norm(t) == key
+            marked = marked or k
+            out.append((fix_spelling(t, cfg), round(a, 2), round(max(b, a + 0.08), 2), k))
+    return out
+
+
 class Brain:
     def __init__(self, cfg: dict):
         from google import genai
@@ -121,29 +225,41 @@ class Brain:
         part = self.types.Part.from_bytes(data=video.read_bytes(), mime_type="video/mp4") if video else None
         conf = self.types.GenerateContentConfig(system_instruction=system, temperature=0.4,
                                                 response_mime_type="application/json", response_schema=schema)
-        # сначала лучшая модель на всех ключах, потом следующая (а не все модели первого ключа подряд)
-        for m in self.cfg["gemini"]["models"]:
-            for ci, client in enumerate(self.clients):
-                key = f"{ci}:{m}"
-                if time.monotonic() < self.rest.get(key, 0):
-                    continue
-                try:
-                    r = client.models.generate_content(model=m, contents=[part, user] if part else [user], config=conf)
-                    d = json.loads(r.text or "")
-                    d["model"] = m
-                    return d
-                except errors.APIError as e:
-                    code = getattr(e, "code", 0) or 0
-                    daily = "PerDay" in str(e) or "limit: 0" in str(e) or (code == 429 and "minute" not in str(e).lower())
-                    # перегрузка (503/504) на бесплатном тарифе держится долго — не тратим минуты на каждом куске
-                    pause = 3 * 3600 if daily else (6 * 3600 if code in (400, 404) else (300 if code >= 500 else 120))
-                    self.rest[key] = time.monotonic() + pause
-                    log(f"   Gemini {m} (ключ {ci + 1}): HTTP {code} — отдыхает {pause // 60} мин")
-                except (json.JSONDecodeError, ValueError) as e:
-                    log(f"   Gemini {m}: кривой ответ ({type(e).__name__})")
-                except Exception as e:  # таймаут, обрыв
-                    self.rest[key] = time.monotonic() + 1200
-                    log(f"   Gemini {m}: {type(e).__name__} — отдыхает 20 мин")
+        # сначала лучшая модель на всех ключах, потом следующая (а не все модели первого ключа подряд).
+        # 07.12: перегрузка (503) проходит за десятки секунд — раньше модель «отдыхала» 5 мин и бот простаивал
+        # (14 раз за запуск); теперь отдых 45 с, и если все заняты ненадолго — ждём и пробуем ещё (до 3 кругов).
+        for rnd in range(3):
+            for m in self.cfg["gemini"]["models"]:
+                for ci, client in enumerate(self.clients):
+                    key = f"{ci}:{m}"
+                    if time.monotonic() < self.rest.get(key, 0):
+                        continue
+                    try:
+                        r = client.models.generate_content(model=m, contents=[part, user] if part else [user],
+                                                           config=conf)
+                        d = json.loads(r.text or "")
+                        d["model"] = m
+                        return d
+                    except errors.APIError as e:
+                        code = getattr(e, "code", 0) or 0
+                        daily = "PerDay" in str(e) or "limit: 0" in str(e) or \
+                            (code == 429 and "minute" not in str(e).lower())
+                        # 400/401/403/404 — модель недоступна этому ключу: не стучимся часами
+                        pause = 3 * 3600 if daily else (6 * 3600 if code in (400, 401, 403, 404) else
+                                                        (45 if code >= 500 else 120))
+                        self.rest[key] = time.monotonic() + pause
+                        log(f"   Gemini {m} (ключ {ci + 1}): HTTP {code} — отдыхает "
+                            f"{pause // 60} мин" if pause >= 120 else f"   Gemini {m} (ключ {ci + 1}): HTTP {code} — "
+                            f"повторю через {pause} с")
+                    except (json.JSONDecodeError, ValueError) as e:
+                        log(f"   Gemini {m}: кривой ответ ({type(e).__name__})")
+                    except Exception as e:  # таймаут, обрыв
+                        self.rest[key] = time.monotonic() + 300
+                        log(f"   Gemini {m}: {type(e).__name__} — отдыхает 5 мин")
+            soon = [t for t in self.rest.values() if 0 < t - time.monotonic() <= 90]
+            if not soon or rnd == 2:
+                break
+            time.sleep(max(1.0, min(soon) - time.monotonic() + 1))
         return None
 
     def judge(self, video: Path, transcript: str, dur: float) -> dict | None:
@@ -177,31 +293,20 @@ class Brain:
         return ("\n\nВКУС АВТОРА КАНАЛА — выведен из его оценок готовых роликов, учитывай ОБЯЗАТЕЛЬНО (то, что ему "
                 f"не нравится, — ok=false / низкая оценка):\n{t}") if t else ""
 
-    def fix_words(self, video: Path, words: list) -> list | None:
-        """Субтитры: Gemini слушает кусок и исправляет слова Whisper (суржик/укр/рус — как СКАЗАНО, без перевода),
-        отмечает 1–2 ключевых слова в фразе. → [(слово, начало, конец, ключевое)] или None."""
-        if not words:
-            return []
-        schema = {"type": "object", "properties": {"words": {"type": "array", "items": {"type": "object", "properties": {
-            "i": {"type": "integer"}, "text": {"type": "string"}, "key": {"type": "boolean"}},
-            "required": ["i", "text", "key"]}}}, "required": ["words"]}
-        lst = "\n".join(f"{i}: {w}@{a:.2f}" for i, (w, a, _) in enumerate(words))
-        r = self._ask(video, self.cfg["subs_prompt"], f"Слова Whisper (номер: слово@секунда от начала видео):\n{lst}",
-                      schema)
-        if not r:
+    def fix_words(self, video: Path, words: list, context: str = "") -> list | None:
+        """Субтитры (07.12): Gemini САМА слушает и записывает фразы с временем (как сказано: суржик/укр/рус, без
+        перевода); слова Whisper — только «якоря» точного времени. Где Whisper ошибся или ничего не услышал (крик,
+        хор), слово всё равно будет — время из фразы Gemini. → [(слово, начало, конец, ключевое)] или None."""
+        schema = {"type": "object", "properties": {"lines": {"type": "array", "items": {"type": "object", "properties": {
+            "start": {"type": "number"}, "end": {"type": "number"}, "text": {"type": "string"},
+            "key": {"type": "string"}}, "required": ["start", "end", "text", "key"]}}}, "required": ["lines"]}
+        lst = "\n".join(f"{w}@{a:.2f}" for w, a, _ in words) or "(Whisper ничего не услышал)"
+        ctx = f"О чём кусок: {context}\n" if context else ""
+        r = self._ask(video, self.cfg["subs_prompt"],
+                      f"{ctx}Слова Whisper (слово@секунда от начала видео, могут быть с ошибками):\n{lst}", schema)
+        if not r or not isinstance(r.get("lines"), list):
             return None
-        fixed = {}
-        for x in r.get("words") or []:
-            try:
-                fixed[int(x["i"])] = (str(x.get("text", "")).strip(), bool(x.get("key")))
-            except (KeyError, TypeError, ValueError):
-                continue
-        out = []
-        for i, (w, a, b) in enumerate(words):
-            t, k = fixed.get(i, (w, False))
-            if t:
-                out.append((fix_spelling(t, self.cfg), a, b, k))
-        return out
+        return align_words(r["lines"], words, self.cfg)
 
     def ask_text(self, system: str, user: str, schema: dict, video: Path | None = None) -> dict | None:
         """Правка ролика по просьбе пользователя (текст + по возможности видео куска) → JSON по схеме."""
