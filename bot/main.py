@@ -980,6 +980,18 @@ def tick() -> None:
                               "\n\nДо 7:00 ролики копятся, утром пришлю.")
                 state.save()
                 push_state()
+            wk = now.strftime("%G-W%V")
+            if to and now.weekday() == 6 and now.strftime("%H:%M") >= to and state.flags.get("week_report") != wk:
+                state.flags["week_report"] = wk  # воскресенье вечером — отчёт за неделю (07.12)
+                try:
+                    telegram.use(users.chats(state)[users.OWNER])
+                    telegram.message(learn.weekly(state, cfg, CTX["brain"]))
+                except Exception as e:
+                    log(f"   недельный отчёт: {type(e).__name__}: {e}")
+                finally:
+                    telegram.use("")
+                state.save()
+                push_state()
         if taste.update(state, cfg, CTX["brain"]) or state.flags.pop("taste_fresh", False):
             state.save()
             push_state()
@@ -988,6 +1000,8 @@ def tick() -> None:
     finally:
         deliver.FOR = cur
         cfg["_taste"], cfg["_seed"] = taste.prompt(state, cur), cur == users.OWNER
+        if cur == users.OWNER and state.flags.get("week_lessons"):  # выводы недельного отчёта — в отбор и хуки
+            cfg["_taste"] += "\nВЫВОДЫ ПО ПРОСМОТРАМ ЗА НЕДЕЛЮ:\n" + "\n".join(f"- {x}" for x in state.flags["week_lessons"])
         cfg["edit"]["_mark"] = cfg["edit"].get("watermark", "") if cur == users.OWNER else \
             state.members.get(cur, {}).get("watermark", "")
         telegram.use("")

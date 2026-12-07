@@ -279,3 +279,52 @@ def report(state: State, cfg: dict, today: str, user: str = "owner") -> str:
     lines += ["", "Чтобы я учился быстрее: жми «Выложено» и кидай ссылку на ролик, «👎 Плохо» — с причиной; "
                   "присылай ссылки на идеальные ролики (разберу и буду делать так же)."]
     return "\n".join(lines)
+
+
+WEEK = {"type": "object", "properties": {
+    "works": {"type": "string"}, "fails": {"type": "string"}, "hook": {"type": "string"},
+    "next": {"type": "array", "items": {"type": "string"}}}, "required": ["works", "fails", "hook", "next"]}
+
+
+def weekly(state: State, cfg: dict, brain, user: str = "owner") -> str:
+    """📅 Отчёт за неделю (07.12): сколько выложено, просмотры, лучшие и худшие ролики и — от Gemini — что общего у
+    залетевших, что у провальных, что с хуками и что поменять на следующей неделе."""
+    import html as _h
+
+    since = (utcnow() - timedelta(days=7)).isoformat()
+    fb = [f for f in state.feedback if f.get("to", "owner") == user and f.get("ts", "") >= since]
+    posted = [f for f in fb if f.get("verdict") == "good"]
+    bad = [f for f in fb if f.get("verdict") == "bad"]
+    seen = [f for f in posted if f.get("views")]
+    title = lambda f: str((f.get("clip") or {}).get("hook") or (f.get("clip") or {}).get("title") or "?").replace("*", "")
+    lines = ["📅 <b>Отчёт за неделю</b>",
+             f"Выложено: <b>{len(posted)}</b> · 👎 плохих: {len(bad)} · нашёл в твоём TikTok: {len(seen)}"]
+    if seen:
+        vs = sorted(seen, key=lambda f: -int(f["views"]))
+        tot = sum(int(f["views"]) for f in vs)
+        lines.append(f"Просмотров: <b>{tot:,}</b> · в среднем {tot // len(vs):,} на ролик".replace(",", " "))
+        lines += ["", "🔥 <b>Лучшие:</b>"] + [f"• {f['views']} — «{_h.escape(title(f)[:70])}»" for f in vs[:3]]
+        if len(vs) > 3:
+            lines += ["", "🧊 <b>Слабые:</b>"] + [f"• {f['views']} — «{_h.escape(title(f)[:70])}»" for f in vs[-3:]]
+        rows = "\n".join(f"{f['views']} просм. | хук: {title(f)} | о чём: {(f.get('clip') or {}).get('about', '')[:160]} | "
+                         f"оценка бота {(f.get('clip') or {}).get('score', '?')} | кадр {(f.get('clip') or {}).get('framing', '?')}"
+                         for f in vs[:25])
+        badrows = "\n".join(f"👎 {title(f)} — причина: {f.get('comment', '')}" for f in bad[:10])
+        d = brain.ask_text(
+            "Ты аналитик TikTok-канала нарезок стримов Колотая. Автор жалуется: ролики плохо досматривают (досмотр < 50%), "
+            "значит, проблема в первых 1–2 с (хук и заголовок сверху). По просмотрам роликов за неделю найди закономерности. "
+            "works — что общего у лучших (тема, люди, тип хука, заголовок); fails — что общего у слабых; hook — какие хуки и "
+            "заголовки держат, а какие нет, на примерах из списка; next — 3 конкретных изменения на следующую неделю "
+            "(для бота: какие моменты брать/не брать, какой хук ставить). По-русски, коротко, без воды.",
+            f"Ролики (просмотры | хук-заголовок | о чём | оценка бота | кадр):\n{rows}\n\nОценки автора:\n{badrows or '—'}",
+            WEEK)
+        if d:
+            lines += ["", f"✅ <b>Что залетает:</b> {_h.escape(str(d.get('works', '')))}",
+                      f"❌ <b>Что не заходит:</b> {_h.escape(str(d.get('fails', '')))}",
+                      f"🪝 <b>Хуки:</b> {_h.escape(str(d.get('hook', '')))}",
+                      "", "🎯 <b>На следующую неделю:</b>"] + [f"• {_h.escape(str(x))}" for x in d.get("next") or []][:4]
+            state.flags["week_lessons"] = [str(x) for x in d.get("next") or []][:4]  # уроки — в подсказку отбора
+    else:
+        lines += ["", "Пока не нашёл твоих роликов в TikTok за неделю: копируй описание из бота как есть — "
+                      "по нему я узнаю ролик и смотрю просмотры."]
+    return "\n".join(lines)

@@ -556,17 +556,49 @@ def subtitle_events(p: dict, words: list, cfg: dict) -> list[tuple[str, str, flo
                 low = clean.lower()
                 if rx.match(low) or (anywhere and anywhere.search(low)) or "*" in low:
                     clean = clean[0] + "*" * max(2, len(clean) - 2) + clean[-1] if len(clean) > 2 else clean[0] + "*"
-                col = SUB_COLORS.get(str(cfg["edit"].get("_sub_color") or cfg["edit"].get("sub_color") or "classic"),
-                                     ("", ""))[0]
+                seg.append((clean, off + (ws - a) / sp, off + (min(we, b) - a) / sp, key))
+        col = SUB_COLORS.get(str(cfg["edit"].get("_sub_color") or cfg["edit"].get("sub_color") or "classic"),
+                             ("", ""))[0]
+        if str(cfg["edit"].get("sub_mode", "phrase")) == "word":  # по одному слову (как было до 07.12)
+            for i, (txt, s, e, key) in enumerate(seg):
                 if col:  # цветная тема: все слова цветом, ключевые — белым и крупнее
-                    clean = ("{\\c&H00FFFFFF&\\fscx118\\fscy118}" + clean if key else "{\\c" + col + "}" + clean)
+                    txt = ("{\\c&H00FFFFFF&\\fscx118\\fscy118}" + txt if key else "{\\c" + col + "}" + txt)
                 elif key:  # ключевое слово — жёлтым (как в топовых нарезках)
-                    clean = "{\\c&H0000E6FF&}" + clean + "{\\c&H00FFFFFF&}"
-                seg.append((clean, off + (ws - a) / sp, off + (min(we, b) - a) / sp))
-        for i, (txt, s, e) in enumerate(seg):
-            nxt = seg[i + 1][1] if i + 1 < len(seg) else e + 0.35
-            out.append(("Sub", txt, s, max(s + 0.18, min(nxt, e + 0.45))))
+                    txt = "{\\c&H0000E6FF&}" + txt + "{\\c&H00FFFFFF&}"
+                nxt = seg[i + 1][1] if i + 1 < len(seg) else e + 0.35
+                out.append(("Sub", txt, s, max(s + 0.18, min(nxt, e + 0.45))))
+        else:  # 07.12: фраза 2–4 слова, звучащее СЕЙЧАС слово подсвечено (караоке, как в топовых нарезках)
+            out += _phrase_events(seg, col, off + (b - a) / sp - 0.02)
         off += (b - a) / sp
+    return out
+
+
+def _phrase_events(seg: list, col: str, stop: float = 1e9) -> list[tuple[str, str, float, float]]:
+    """[(слово, с, по, ключевое)] → фразы ≤ 4 слов / ≤ 18 букв (новая фраза и на паузе ≥ 0,4 с); на каждое слово —
+    своё событие: вся фраза, звучащее слово — жёлтым (в цветной теме — белым) и крупнее, ключевое — чуть крупнее."""
+    on = "{\\c&H00FFFFFF&\\fscx114\\fscy114}" if col else "{\\c&H0000E6FF&\\fscx114\\fscy114}"
+    base = "{\\c" + col + "\\fscx100\\fscy100}" if col else "{\\c&H00FFFFFF&\\fscx100\\fscy100}"
+    keyst = "{\\fscx106\\fscy106}"
+    groups, cur = [], []
+    for w in seg:
+        if cur and (len(cur) >= 4 or sum(len(x[0]) for x in cur) + len(w[0]) > 18 or w[1] - cur[-1][2] >= 0.4):
+            groups.append(cur)
+            cur = []
+        cur.append(w)
+    if cur:
+        groups.append(cur)
+    out, last = [], -1e9
+    for gi, g in enumerate(groups):
+        g_end = min(g[-1][2] + 0.35, groups[gi + 1][0][1]) if gi + 1 < len(groups) else g[-1][2] + 0.45
+        for i, (_, s, e, _) in enumerate(g):
+            nxt = g[i + 1][1] if i + 1 < len(g) else g_end
+            txt = " ".join((on if j == i else (base + keyst if k else base)) + t + base
+                           for j, (t, _, _, k) in enumerate(g))
+            s = max(s, last)  # строго по очереди: одно событие на экране
+            e2 = min(stop, max(nxt, s + 0.04))  # не заходить в следующий кусок
+            if e2 > s:
+                out.append(("Sub", txt, s, e2))
+                last = e2
     return out
 
 
@@ -1084,10 +1116,13 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
         if dark and not split_any else ""
     if dz:
         rr = f"({rr})+{float(e.get('dark_zoom', 0.3)) / float(e.get('react_zoom', 0.18)):.3f}*({dz})"
-    if z0 is not None or react or dz:
+    # 07.12: хук — плавный наезд с первой секунды (движение держит взгляд), на склейке в историю — обратно
+    hz = float(e.get("hook_zoom", 0) or 0)
+    hk = f"+{hz}*clip(t/{cuts[0]:.2f},0,1)*lt(t,{cuts[0]:.2f})" if hz and flashes and cuts and cuts[0] > 0.5         and not split_any else ""
+    if z0 is not None or react or dz or hk:
         pul = f"min(clip((t-{z0:.2f})/0.22,0,1),clip(({z0 + 1.6:.2f}-t)/0.35,0,1))" if z0 is not None else "0"
         # удар зума на панчлайне + плавное приближение на реакцию (кончилась реакция — камера отъезжает)
-        Z = f"(1+{float(e['zoom'])}*{pul}+{float(e.get('react_zoom', 0.18))}*min({3 if dz else 1},{rr}))"
+        Z = f"(1+{float(e['zoom'])}*{pul}+{float(e.get('react_zoom', 0.18))}*min({3 if dz else 1},{rr}){hk})"
         z0 = z0 if z0 is not None else -10.0
         # тряска 0,35 с сразу после удара зума (кадр уже увеличен — есть запас по краям)
         sh = f"between(t,{z0 + 0.12:.2f},{z0 + 0.47:.2f})*{int(e.get('shake', 14))}"
