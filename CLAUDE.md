@@ -93,6 +93,7 @@
 ## Запуск
 - Проверка на одной записи без отправки: `python -m bot.main --vod <id> --max 3 --no-send` → `out/`.
 - Боевой: `python -m bot.main` (следит за новыми записями ~5,5 ч). В Actions — `.github/workflows/bot.yml`.
+  После пуша кода бот сам перезапускается (`main.code_updated`, 07.12.2026) — руками перезапускать не нужно.
 - Инструменты: `tools/tt_stats.py` (статистика TikTok), `tools/contact.py` (раскадровка), `tools/proto_*.py` (первый прототип).
 
 ## Правила

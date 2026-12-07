@@ -621,6 +621,45 @@ _FUT: dict = {}
 
 CTX: dict = {}  # state, cfg, brain, http, send — для tick()
 
+_upd = {"base": None, "at": 0.0, "new": False}
+
+
+def code_updated() -> bool:
+    """В репозиторий залит новый код (не state.json/журнал/заметки)? Тогда бот доделывает ролик, сохраняет память
+    и выходит — последний шаг workflow сам запускает бота заново уже с новым кодом (перезапускать руками не нужно).
+    Проверка раз в 3 минуты через GitHub API (токен Actions из env)."""
+    if _upd["new"]:
+        return True
+    repo, tok = os.getenv("GITHUB_REPOSITORY"), os.getenv("GH_TOKEN")
+    if not repo or not tok or time.time() - _upd["at"] < 180:
+        return False
+    _upd["at"] = time.time()
+    import subprocess
+    import httpx
+    try:
+        if _upd["base"] is None:
+            _upd["base"] = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+                                          cwd=ROOT).stdout.strip() or "-"
+        if _upd["base"] == "-":
+            return False
+        r = httpx.get(f"https://api.github.com/repos/{repo}/compare/{_upd['base']}...HEAD", timeout=20,
+                      headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"})
+        if r.status_code != 200:
+            return False
+        files = [f.get("filename", "") for f in r.json().get("files") or []]
+        code = [f for f in files if f != "state.json" and not f.startswith("logs/") and not f.endswith(".md")]
+        if code:
+            _upd["new"] = True
+            log(f"🔄 в репозитории новый код ({', '.join(code[:5])}) — доделываю ролик и перезапускаюсь")
+    except Exception as e:
+        log(f"⚠️ проверка обновления: {type(e).__name__}")
+    return _upd["new"]
+
+
+def alive(deadline: float) -> bool:
+    """Работаем дальше: до конца запуска > 30 мин и код не обновился."""
+    return time.monotonic() < deadline - 30 * 60 and not code_updated()
+
 
 def fast_wants(m: dict) -> bool:
     """Это быстрое дело (сделать сразу, в отдельном потоке, не дожидаясь конца монтажа)?"""
@@ -1157,7 +1196,7 @@ def run() -> int:
         push_state()
     listen = float(os.getenv("LISTEN_MINUTES") or 330)
     deadline = time.monotonic() + listen * 60
-    while time.monotonic() < deadline - 30 * 60:
+    while alive(deadline):
         tick()
         left = left_today(state, cfg)
         live_need = live_todo(http, state, cfg)
@@ -1187,7 +1226,7 @@ def run() -> int:
                     log(f"в работе: {len(todo)}" if todo else "все записи и клипы разобраны — жду новый стрим")
                 tired = False
                 while (left > 0 or live_todo(http, state, cfg)) and not tired and \
-                        time.monotonic() < deadline - 30 * 60:
+                        alive(deadline):
                     made = 0
                     for vod in rotation(todo, state, cfg):  # после каждой нарезки — порядок заново
                         made, tired = process(vod, http, brain, state, cfg, 1, send)
@@ -1195,7 +1234,7 @@ def run() -> int:
                         for f in WORK.glob(f"{vod['id']}_*.mp4"):
                             if "_lo" not in f.name:  # куски 360p ещё нужны параллельному отбору
                                 f.unlink(missing_ok=True)
-                        if made or tired or time.monotonic() > deadline - 30 * 60:
+                        if made or tired or not alive(deadline):
                             break
                     if not made:
                         break  # прошли все записи — ничего годного; ждём новый стрим
@@ -1211,7 +1250,7 @@ def run() -> int:
                     telegram.message(f"⚠️ ошибка бота ({type(e).__name__}): {html.escape(str(e)[:300])}")
         state.save()
         push_state()
-        if time.monotonic() + s["check_minutes"] * 60 > deadline - 30 * 60:
+        if time.monotonic() + s["check_minutes"] * 60 > deadline - 30 * 60 or code_updated():
             break
         wait = int(s["check_minutes"])
         try:
@@ -1222,6 +1261,10 @@ def run() -> int:
         for _ in range(wait):  # ждём, но каждую минуту — кнопки, правки, 7:00
             time.sleep(60)
             tick()
+            if code_updated():
+                break
+        if code_updated():
+            break
     state.save()
     return 0
 
