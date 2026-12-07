@@ -9665,6 +9665,22 @@
      "signal": "254 просмотров у клипа"
     }
    ]
+  },
+  "78316069152044": {
+   "title": "клип зрителей: Як раз норм",
+   "next": 1,
+   "sent": 0,
+   "done": true,
+   "cands": [
+    {
+     "a": 0.0,
+     "b": 30.0,
+     "peak": 15.0,
+     "score": 263.0,
+     "source": "клип зрителей",
+     "signal": "263 просмотров у клипа"
+    }
+   ]
   }
  },
  "used": [
@@ -19533,7 +19549,7 @@
   }
  ],
  "comp": {
-  "since": 8,
+  "since": 9,
   "day": "2026-12-07",
   "n": 0,
   "last_kind": "top3"
@@ -51436,7 +51452,7 @@
   "taste_dirty_users": [],
   "drop_members_0312": true,
   "views_check": "2026-12-07T06:55:28.426166+00:00",
-  "comp_day": "2026-12-06",
+  "comp_day": "2026-12-07",
   "report_day": "2026-12-06",
   "owe_m1": 0,
   "invite_hash": "fca0e4e37851dd6a42a1bdf805c22f8a79d6d8d2a1c8a33fe17dcfbc94d092ec",
