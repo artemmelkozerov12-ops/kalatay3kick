@@ -9173,9 +9173,9 @@
   },
   "219856110129299": {
    "title": "клип зрителей: барбершоп",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -19891,7 +19891,7 @@
   }
  ],
  "comp": {
-  "since": 15,
+  "since": 16,
   "day": "2026-12-07",
   "n": 0,
   "last_kind": "top3"
@@ -52818,7 +52818,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-07T07:28:48.115837+00:00",
+  "views_check": "2026-12-07T08:00:49.958156+00:00",
   "comp_day": "2026-12-07",
   "report_day": "2026-12-06",
   "owe_m1": 0,
