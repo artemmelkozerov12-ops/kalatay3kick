@@ -8261,9 +8261,9 @@
   },
   "155972142598580": {
    "title": "клип зрителей: каблук",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -45390,7 +45390,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-06T23:55:24.525267+00:00",
+  "views_check": "2026-12-07T00:27:23.987972+00:00",
   "comp_day": "2026-12-06",
   "report_day": "2026-12-06",
   "owe_m1": 0,
