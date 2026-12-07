@@ -9123,9 +9123,9 @@
   },
   "82931962762084": {
    "title": "клип зрителей: софія бачила макафон бобра 2",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -48212,7 +48212,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-07T02:00:30.564152+00:00",
+  "views_check": "2026-12-07T02:38:34.851101+00:00",
   "comp_day": "2026-12-06",
   "report_day": "2026-12-06",
   "owe_m1": 0,
