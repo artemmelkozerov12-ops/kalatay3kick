@@ -9763,9 +9763,9 @@
   },
   "103208577294935": {
    "title": "клип зрителей: pipcakaka",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -21411,7 +21411,7 @@
   }
  ],
  "comp": {
-  "since": 0,
+  "since": 1,
   "day": "2026-12-08",
   "n": 0,
   "last_kind": "top3"
