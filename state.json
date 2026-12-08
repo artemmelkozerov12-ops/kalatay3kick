@@ -22754,7 +22754,7 @@
   }
  ],
  "comp": {
-  "since": 25,
+  "since": 26,
   "day": "2026-12-08",
   "n": 0,
   "last_kind": "top3"
@@ -64541,7 +64541,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-08T05:59:41.015053+00:00",
+  "views_check": "2026-12-08T06:31:51.276461+00:00",
   "comp_day": "2026-12-07",
   "report_day": "2026-12-07",
   "owe_m1": 0,
