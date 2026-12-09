@@ -376,6 +376,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
     ms = int(mo.get("live_min_score", 7)) if boost else int(cfg["schedule"]["min_score"])
     cfg["_live"] = boost
     log(f"🎬 «{vod['title'][:70]}» ({vod['start']:%d.%m}, {vod['duration'] / 3600:.1f} ч) — уже сделано {st['sent']}")
+    deliver.DOING = f"ищу моменты в «{vod['title'][:60]}» ({vod['start']:%d.%m})"
     WORK.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     if "cands" not in st and vod.get("clip"):  # клип зрителей — сам по себе один момент
@@ -436,6 +437,7 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
             continue
         if d is None:
             log("   ⛔ все модели Gemini отдыхают — продолжу позже")
+            deliver.DOING = "Gemini (бесплатный лимит) устала — продолжу через несколько минут"
             if send and not getattr(brain, "warned", False):
                 brain.warned = True
                 telegram.message("⛔ все модели Gemini упёрлись в лимиты — продолжу, когда отдохнут")
@@ -1233,11 +1235,14 @@ def run() -> int:
                         known = {v["id"] for v in kick.vods(http, cfg["channel"]["slug"])}
                         known |= {int(k) for k in state.vods if k.isdigit() and int(k) < 10 ** 10}
                         todo = [v for v in kick.clip_vods(http, cfg["channel"]["slug"], known,
-                                                          float(cfg["moments"].get("clip_min_dur", 20)))
+                                                          float(cfg["moments"].get("clip_min_dur", 20)),
+                                                          int(cfg["moments"].get("clip_pages", 60)))
                                 if not state.vods.get(str(v["id"]), {}).get("done")][:30]
                         if todo:
                             log(f"записи выжаты — беру клипы зрителей со старых стримов: {len(todo)}")
                     log(f"в работе: {len(todo)}" if todo else "все записи и клипы разобраны — жду новый стрим")
+                    if not todo:
+                        deliver.DOING = "все записи и клипы зрителей разобраны — жду новый стрим"
                 tired = False
                 while (left > 0 or live_todo(http, state, cfg)) and not tired and \
                         alive(deadline):

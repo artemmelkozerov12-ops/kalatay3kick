@@ -69,7 +69,7 @@ jobs:
           if [ -n "${{ inputs.vod }}" ]; then
             python -u -m bot.main --vod "${{ inputs.vod }}" ${{ inputs.max && format('--max {0}', inputs.max) || '' }} 2>&1 | tee bot.log
           else
-            python -u -m bot.main 2>&1 | tee bot.log
+            nice -n 10 python -u -m bot.main 2>&1 | tee bot.log  # ниже приоритет: машина GitHub не «теряет связь» под нагрузкой
           fi
 
       - name: Сохранить state.json и хвост журнала

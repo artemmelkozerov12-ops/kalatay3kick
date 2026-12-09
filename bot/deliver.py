@@ -261,12 +261,16 @@ def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, use
     return sent
 
 
+DOING = ""  # чем бот занят прямо сейчас (main пишет) — чтобы на «пришли N» было видно, почему готовых нет
+
+
 def status(state: State, cfg: dict, user: str = users.OWNER) -> str:
     at = cfg["schedule"].get("deliver_at")
+    now = f"\nСейчас: {DOING}" if DOING else ""
     if not at or not morning(cfg):
-        return "Ролики присылаю сразу, как сделаю."
+        return "Ролики присылаю сразу, как сделаю." + now
     n = sum(1 for it in state.queue if it.get("to", users.OWNER) == user)
-    return f"В очереди на утро ({at}): <b>{n}</b> из {users.profile(state, cfg, user)['per_day']}."
+    return f"В очереди на утро ({at}): <b>{n}</b> из {users.profile(state, cfg, user)['per_day']}." + now
 
 
 def prune(state: State, days: int = 10) -> None:

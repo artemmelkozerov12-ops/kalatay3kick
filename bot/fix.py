@@ -127,7 +127,8 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
         state.flags["owe" if user == users.OWNER else f"owe_{user}"] = owe
         telegram.use(users.chats(state).get(user, ""))
         telegram.reply(f"⚡ Отправил {sent} из готовых." + (f" Ещё {owe} доделаю и пришлю сразу, как будут готовы."
-                                                           if owe > 0 else ""), msg["id"])
+                                                           if owe > 0 else "") +
+                       (f"\n\n{deliver.status(state, cfg, user)}" if sent == 0 else ""), msg["id"])  # почему 0 — видно
         return
     if not pid or pid not in state.recipes:
         why = "Не нашёл, к какому ролику это. " if msg.get("reply_to") else ""
