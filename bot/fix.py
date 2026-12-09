@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from . import compile, deliver, edit, idea, kick, learn, telegram, transcribe, users, wish
+from . import compile, deliver, edit, idea, kick, learn, sfx, telegram, transcribe, users, wish
 from .brain import Brain
 from .state import State
 from .util import ROOT, Http, log
@@ -37,6 +37,11 @@ EDIT = {
         "title": {"type": "string"}, "drop": {"type": "array", "items": {"type": "integer"}},
         "whats": {"type": "array", "items": {"type": "string"}},
         "style": {"type": "string", "enum": ["punch", "freeze", "replay", "clean"]},
+        # 09.12: «на 5-й секунде взрыв» — at = секунда ГОТОВОГО ролика (как видит автор, баннер посередине)
+        "fx": {"type": "array", "items": {"type": "object", "properties": {
+            "at": {"type": "number"}, "effect": {"type": "string", "enum": list(sfx.EFFECTS)}},
+            "required": ["at", "effect"]}},
+        "fx_clear": {"type": "boolean"},
         "answer": {"type": "string"},
     },
     "required": ["answer"],
@@ -133,7 +138,15 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     if not pid and not msg.get("reply_to"):  # 09.12: любая просьба — делаю, меняю настройку или запоминаю правило
         telegram.use(users.chats(state).get(user, ""))
         ans, todo = wish.handle(msg["text"].strip(), state, cfg, brain, user)
-        telegram.reply(ans, msg["id"])
+        last = _last(state, user) if todo.get("clip") else None
+        if last:  # «на 5-й секунде взрыв» без ответа на ролик → последний присланный ролик
+            state.posts[users.pk(user, msg["id"])] = last
+            rec = state.recipes[last]
+            telegram.reply(f"✏️ Делаю в последнем ролике «{html.escape(str(rec.get('caption', ''))[:60])}» — пришлю "
+                           f"новую версию минут через 5–15. Другой ролик — нажми «✏️ Исправить» под ним.", msg["id"])
+            return handle(dict(msg, reply_to=msg["id"]), state, cfg, brain, http)
+        telegram.reply(ans if not todo.get("clip") else "Не нашёл присланных роликов, которые можно поправить.",
+                       msg["id"])
         if todo.get("send_now"):
             n = todo["send_now"]
             sent = deliver.now_batch(state, cfg, n, user=user)
@@ -142,6 +155,8 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
             if sent < n:
                 telegram.message(f"⚡ Готовых было {sent}, ещё {n - sent} доделаю и пришлю.\n\n"
                                  f"{deliver.status(state, cfg, user)}")
+        elif todo.get("offer"):  # «предложи звуки запикивания» → образцы голосовыми + кнопка выбора
+            wish.offer(todo["offer"], cfg, WORK / "samples")
         elif todo.get("find") and user == users.OWNER:
             state.flags["order"] = {"text": todo["find"], "tried": 0}
         elif todo.get("report"):
@@ -171,6 +186,15 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     state.save()
 
 
+def _last(state: State, user: str) -> str | None:
+    """Последний присланный этому человеку ролик, который можно переделать."""
+    for pid in reversed(list(state.recipes)):
+        r = state.recipes[pid]
+        if r.get("to", users.OWNER) == user and not r.get("deleted") and r.get("type") in ("story", "comp", "idea"):
+            return pid
+    return None
+
+
 def _ask(brain: Brain, cfg: dict, instr: str, current: dict, transcript: str = "", dur: float = 0,
          video=None) -> dict | None:
     user = f"Просьба пользователя: {instr}\n\nСейчас у ролика:\n{json.dumps(current, ensure_ascii=False)}"
@@ -178,6 +202,11 @@ def _ask(brain: Brain, cfg: dict, instr: str, current: dict, transcript: str = "
         user += f"\n\nДлина куска: {dur:.0f} с. Расшифровка (слово@секунда):\n{transcript}"
     if video:
         user += "\n\nПриложено видео всего куска стрима (время в нём = время в расшифровке) — смотри, где что происходит."
+    user += ("\n\nЭФФЕКТЫ (fx): если автор просит звук/вспышку/взрыв/тряску в какой-то момент — fx: [{at, effect}], "
+             "at — секунда ГОТОВОГО ролика, как назвал автор («на 5-й секунде» → 5; «в конце» → 999; «на "
+             "панчлайне / в самый смешной момент» → -1; НЕ время из расшифровки). effect: " + ", ".join(f"{k} ({sfx.SOUNDS.get(v[0], ('',))[0] or ''} "
+                                                               f"{' '.join(v[1])})" for k, v in sfx.EFFECTS.items()) +
+             ". Убрать все эффекты — fx_clear: true. Звук не из списка — возьми ближайший и скажи об этом в answer.")
     user += str(cfg.get("_rules") or "")  # правила автора (wish) — и в правках
     return brain.ask_text(cfg["edit_prompt"], user, EDIT, video)
 
@@ -215,7 +244,8 @@ def apply(d: dict, e: dict, dur: float) -> dict:
     return d
 
 
-def story(rec: dict, instr: str | None, state: State, cfg: dict, brain: Brain, http: Http) -> str | None:
+def story(rec: dict, instr: str | None, state: State, cfg: dict, brain: Brain, http: Http,
+          preset: dict | None = None) -> str | None:
     """Перемонтаж ролика по просьбе instr (Gemini переводит в параметры). instr=None — тот же монтаж без Gemini
     (например, заменить баннер)."""
     vod = kick.find(http, cfg["channel"]["slug"], rec["vod"])
@@ -234,7 +264,7 @@ def story(rec: dict, instr: str | None, state: State, cfg: dict, brain: Brain, h
         cur["framing"] = cur["framing"] or {"mode": "faces", "x": 0.5}
         cur["camera"] = d.get("camera") or []
         if instr is None:  # без изменений: тот же рецепт (новый баннер / набор версий)
-            e = {"answer": "новый баннер"}
+            e = dict(preset or {"answer": "новый баннер"})  # preset — правка, заданная заранее (без Gemini)
         else:
             prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")  # Gemini видит, где что происходит (удар, монитор)
             e = _ask(brain, cfg, instr, cur, transcribe.as_text(words), dur, prx)
@@ -271,8 +301,18 @@ def story(rec: dict, instr: str | None, state: State, cfg: dict, brain: Brain, h
         tp = edit.timeline_map(p, float(cfg["edit"]["speed"]))(p["zoom_src"]) if p.get("zoom_src") else None
         sty = edit.stylize(main, style, tp, cfg)  # стоп-кадр / повтор на панчлайне — по просьбе
         beeps = edit.shift_beeps(edit.bleeps(p, exact + edit.curse_words(d) + extra, cfg), sty)
-        files = edit.versions(main, beeps, cfg, base,
-                              users.profile(state, cfg, rec.get("to", users.OWNER))["banner"])
+        with_b = users.profile(state, cfg, rec.get("to", users.OWNER))["banner"]
+        fx = [] if e.get("fx_clear") else list(d.get("fx") or [])
+        if e.get("fx"):  # время автора (готовый ролик с баннером) → время ролика без баннера
+            md, bd = edit.duration(main), edit.duration(ROOT / cfg["banners"]["tiktok"]) if with_b else 0.0
+            for x in e["fx"]:
+                if x.get("effect") not in sfx.EFFECTS or not isinstance(x.get("at"), (int, float)):
+                    continue
+                t = float(x["at"])  # -1 — панчлайн, 999 — конец, иначе секунда ролика, как видит автор
+                t = (tp if tp is not None else md * 0.6) if t < 0 else                     md - 1.6 if t >= 900 else sfx.user_time_to_main(t, md, bd)
+                fx.append({"at": round(max(0.0, min(t, md - 0.3)), 2), "effect": x["effect"]})
+        d["fx"] = fx[-12:]
+        files = edit.versions(main, beeps, cfg, base, with_b, fx=d["fx"])
         main.unlink(missing_ok=True)
         a_abs = rec["a"] + p["story"][0][0]
         note = html.escape(e.get("answer") or "")

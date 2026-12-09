@@ -13,7 +13,9 @@ Gemini разбирает сообщение, которое не правка �
 from __future__ import annotations
 
 import html
+from pathlib import Path
 
+from . import sfx
 from .state import State
 from .util import log, utcnow
 
@@ -32,10 +34,21 @@ SETTINGS = {
     "edit.cut_pauses": (float, 0.3, 2.0, "вырезать паузы длиннее, с"),
     "edit.watermark": (str, None, None, "водяной знак"),
     "formats.comp_per_day": (int, 0, 5, "подборок ТОП в день"),
+    # 09.12: звуки и эффекты во ВСЕХ следующих роликах (образцы — «предложи звуки запикивания»)
+    "edit.bleep_sound": (str, list(sfx.BLEEPS), None, "звук пика мата в YouTube"),
+    "edit.punch_sound": (str, list(sfx.SOUNDS), None, "звук на панчлайне"),
+    "edit.start_fx": (str, list(sfx.EFFECTS) + ["none"], None, "эффект в самом начале каждого ролика"),
 }
 
+# что можно «предложить» образцами: настройка → (каталог, вид образца, заголовок)
+OFFERS = {"edit.bleep_sound": (sfx.BLEEPS, "bleep", "🔇 Звуки запикивания для YouTube"),
+          "edit.punch_sound": (sfx.SOUNDS, "sound", "💥 Звуки на панчлайне (самый смешной момент)"),
+          "edit.start_fx": ({k: (v[0],) for k, v in sfx.SOUNDS.items() if k in sfx.EFFECTS}, "sound",
+                            "🎬 Эффект в начале каждого ролика")}
+
 SCHEMA = {"type": "object", "properties": {
-    "kind": {"type": "string", "enum": ["rule", "setting", "action", "rules", "dev", "chat"]},
+    "kind": {"type": "string", "enum": ["rule", "setting", "offer", "clip", "action", "rules", "dev", "chat"]},
+    "offer": {"type": "string", "enum": list(OFFERS)},
     "rule": {"type": "string"},
     "setting": {"type": "string"}, "value": {"type": "string"},
     "action": {"type": "string", "enum": ["send_now", "find", "report", "week", "none"]},
@@ -53,6 +66,13 @@ YouTube Shorts (Instagram не ведём). Автор канала пишет �
   ВАМОСА“»). check — как бот проверит каждый готовый ролик на это правило (одной фразой).
 - "setting": изменить настройку из списка (setting — ключ ТОЧНО из списка, value — новое значение строкой):
 {settings}
+- "offer": автор просит ПРЕДЛОЖИТЬ / скинуть варианты / дать послушать звуки, из которых он выберет
+  (offer — какая настройка: edit.bleep_sound — звук пика мата, edit.punch_sound — звук на панчлайне,
+  edit.start_fx — эффект в начале ролика). Бот пришлёт образцы голосовыми с кнопкой «выбрать».
+  Если автор сразу называет звук («пикай кряканьем», «во все ролики взрыв в начале») — это "setting".
+  Звуки пика: {bleeps}. Звуки панчлайна: {sounds}. Эффекты: {effects}.
+- "clip": правка ОДНОГО ролика, а не правило на будущее («на 5-й секунде взрыв», «тут поменяй хук», «начни
+  раньше», «запикай ещё», «в конце дзынь») — бот применит её к ПОСЛЕДНЕМУ присланному ролику.
 - "action": сделать сейчас — "send_now" (прислать n готовых), "find" (найти момент: query — что искать),
   "report" (отчёт обучения), "week" (отчёт за неделю).
 - "rules": показать правила автора или удалить (remove — номера из списка ниже).
@@ -102,6 +122,52 @@ def apply_overrides(state: State, cfg: dict) -> None:
     for key, val in (state.flags.get("cfg_over") or {}).items():
         sec, name = key.split(".", 1)
         cfg.setdefault(sec, {})[name] = val
+    from . import edit
+    edit.BLEEP = str(cfg.get("edit", {}).get("bleep_sound") or "classic")
+    edit.PUNCH = str(cfg.get("edit", {}).get("punch_sound") or "boom")
+
+
+def pick(arg: str, state: State, cfg: dict) -> str:
+    """Кнопка «✅ Выбрать» под образцом: «edit.bleep_sound=duck» → настройка во все следующие ролики."""
+    key, _, val = arg.partition("=")
+    if key not in SETTINGS:
+        return "⚠️ Такой настройки нет."
+    try:
+        v = _cast(key, val)
+    except ValueError:
+        return "⚠️ Такого варианта нет."
+    state.flags.setdefault("cfg_over", {})[key] = v
+    apply_overrides(state, cfg)
+    name = (OFFERS.get(key, ({},))[0].get(v) or (v,))[0]
+    log(f"🎚 выбор автора: {key} = {v}")
+    return f"✅ <b>Выбрано: {html.escape(str(name))}</b>\nСтавлю во все следующие ролики ({SETTINGS[key][3]})."
+
+
+def offer(key: str, cfg: dict, tmp: Path) -> int:
+    """Прислать образцы звуков голосовыми, под каждым — кнопка «✅ Этот». → сколько прислал."""
+    from . import telegram
+    cat, kind, title = OFFERS[key]
+    cur = cfg.get("edit", {}).get(key.split(".")[1])
+    telegram.message(f"<b>{title}</b>\nПослушай и нажми «✅ Этот» под понравившимся — поставлю во все следующие "
+                     f"ролики. Сейчас стоит: <b>{html.escape(str((cat.get(cur) or (cur or 'по умолчанию',))[0]))}</b>")
+    tmp.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for name, v in cat.items():
+        if name == "none":
+            continue
+        f = tmp / f"sample_{kind}_{name}.ogg"
+        try:
+            sfx.sample(kind, name, f)
+        except Exception as e:
+            log(f"   образец {name}: {e}")
+            continue
+        kb = {"inline_keyboard": [[{"text": "✅ Этот", "callback_data": f"pick:{key}={name}"}]]}
+        n += bool(telegram.voice(f, f"{v[0]}" + (" — <i>сейчас</i>" if name == cur else ""), kb))
+        f.unlink(missing_ok=True)
+    if "mute" in cat or "none" in cat:
+        nm = "mute" if "mute" in cat else "none"
+        telegram.reply_kb("Или без звука:", {"inline_keyboard": [[{"text": cat[nm][0], "callback_data": f"pick:{key}={nm}"}]]})
+    return n
 
 
 def handle(text: str, state: State, cfg: dict, brain, user: str) -> tuple[str, dict]:
@@ -111,7 +177,10 @@ def handle(text: str, state: State, cfg: dict, brain, user: str) -> tuple[str, d
                                       f" ({v[1]}–{v[2]})" if v[1] is not None else "") +
                    f", сейчас: {cfg.get(k.split('.')[0], {}).get(k.split('.')[1])}" for k, v in SETTINGS.items())
     d = brain.ask_text(PROMPT.format(settings=st, rules="\n".join(f"{i}: {r['text']}" for i, r in enumerate(rs, 1))
-                                     or "(пока нет)"), f"Сообщение автора: {text}", SCHEMA)
+                                     or "(пока нет)",
+                                     bleeps=", ".join(f"{k} {v[0]}" for k, v in sfx.BLEEPS.items()),
+                                     sounds=", ".join(f"{k} {v[0]}" for k, v in sfx.SOUNDS.items()),
+                                     effects=", ".join(sfx.EFFECTS)), f"Сообщение автора: {text}", SCHEMA)
     if not d:
         return "⛔ Gemini сейчас упёрлась в лимиты — напиши это ещё раз через пару минут, сделаю.", {}
     kind, ans = d.get("kind"), html.escape(str(d.get("answer") or "").strip())
@@ -133,6 +202,10 @@ def handle(text: str, state: State, cfg: dict, brain, user: str) -> tuple[str, d
         state.flags.setdefault("cfg_over", {})[key] = val
         apply_overrides(state, cfg)
         return f"⚙️ Готово: {SETTINGS[key][3]} → <b>{html.escape(str(val))}</b>. {ans}", {}
+    if kind == "offer" and d.get("offer") in OFFERS:
+        return ans or "Сейчас пришлю варианты 🎧", {"offer": d["offer"]}
+    if kind == "clip":
+        return ans, {"clip": text}
     if kind == "rules":
         rm = sorted({int(i) for i in d.get("remove") or [] if 1 <= int(i) <= len(rs)}, reverse=True)
         for i in rm:

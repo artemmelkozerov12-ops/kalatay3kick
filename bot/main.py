@@ -665,7 +665,7 @@ def alive(deadline: float) -> bool:
 
 def fast_wants(m: dict) -> bool:
     """Это быстрое дело (сделать сразу, в отдельном потоке, не дожидаясь конца монтажа)?"""
-    if any(k in m for k in ("liked", "altpick", "link", "bad", "clean", "beep")):
+    if any(k in m for k in ("liked", "altpick", "link", "bad", "clean", "beep", "pick")):
         return True
     state = CTX.get("state")
     if state and m.get("text") and m.get("reply_to"):  # ответ на список пиков или на «почему плохо?»
@@ -681,6 +681,13 @@ def fast_handle(m: dict) -> None:
     chat = users.chats(state).get(user, "")
     telegram.use(chat)
     pk = lambda mid: users.pk(user, mid)
+    if "pick" in m:  # 09.12: автор выбрал звук/цвет из «предложи…» → во все следующие ролики
+        with LOCK:
+            txt = wish.pick(m["pick"], state, cfg)
+            state.save()
+        telegram.edit_caption(m["mid"], txt) or telegram.edit_text(m["mid"], txt)
+        push_state()
+        return
     if "link" in m:
         with LOCK:
             if pk(m["to"]) in state.posts:
@@ -1181,6 +1188,29 @@ def run() -> int:
                 push_state()
             except Exception as e:
                 log(f"   новый баннер: {type(e).__name__}: {e}")
+    rec = state.recipes.get("p1796847060230")
+    if send and rec and not rec.get("deleted") and not state.flags.get("rebanner2_0912"):  # «мама» не дошла 09.12
+        state.flags["rebanner2_0912"] = True
+        kick.LIVE = bool(cfg["moments"].get("live"))
+        state.save()
+        push_state()
+        try:
+            log("🔁 новый баннер, заголовок без ПОВ: «СЫН ОЛЕГА БОИТСЯ ВАМОСА»")
+            ans = fix.story(rec, "заголовок без «ПОВ»: «СЫН ОЛЕГА *БОИТСЯ ВАМОСА*»; камера — на сыне Олега, его "
+                                 "эмоции крупно", state, cfg, brain, http)
+            if not (ans or "").startswith(("✅", "⚠️ Переделал")):  # Gemini не ответила — заголовок ставлю сам
+                log(f"   через Gemini не вышло ({(ans or 'None')[:60]}) — ставлю заголовок сам")
+                ans = fix.story(rec, None, state, cfg, brain, http, preset={
+                    "caption": "СЫН ОЛЕГА *БОИТСЯ ВАМОСА*", "answer": "заголовок без «ПОВ», новый баннер"})
+            if ans and ans.startswith("✅"):
+                telegram.use(users.chats(state).get(rec.get("to", users.OWNER), ""))
+                telegram.delete(rec.get("ids", []))
+                telegram.use("")
+                rec["deleted"] = True
+        except Exception as e:
+            log(f"   «мама»: {type(e).__name__}: {e}")
+        state.save()
+        push_state()
     if send and not state.flags.get("menu_clean"):  # новая кнопка «🗑 Удалить невыложенные» — показать всем
         for u, chat in users.chats(state).items():
             if chat:

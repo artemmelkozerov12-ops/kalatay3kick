@@ -128,6 +128,32 @@ def edit_text(mid: int, text: str, kb: dict | None = None) -> bool:
         return False
 
 
+def voice(p: Path, cap: str, kb: dict | None = None) -> int:
+    """Голосовое (образец звука для «предложи звуки…») с кнопкой выбора. → id сообщения или 0."""
+    data = {"chat_id": _chat(), "caption": cap[:1024], "parse_mode": "HTML"}
+    if kb:
+        data["reply_markup"] = json.dumps(kb)
+    try:
+        with p.open("rb") as fh:
+            r = httpx.post(_api("sendVoice"), data=data, files={"voice": (p.name, fh, "audio/ogg")}, timeout=120)
+        if r.status_code == 200:
+            return r.json()["result"]["message_id"]
+        log(f"Telegram sendVoice: HTTP {r.status_code} {r.text[:200]}")
+    except Exception as e:
+        log(f"Telegram sendVoice: {type(e).__name__}: {e}")
+    return 0
+
+
+def edit_caption(mid: int, text: str) -> bool:
+    """Поменять подпись (голосового/видео) и убрать кнопки."""
+    try:
+        return httpx.post(_api("editMessageCaption"), data={"chat_id": _chat(), "message_id": mid, "caption": text,
+                                                            "parse_mode": "HTML"}, timeout=30).status_code == 200
+    except Exception as e:
+        log(f"Telegram editMessageCaption: {type(e).__name__}: {e}")
+        return False
+
+
 def album(items: list[tuple[Path, str]]) -> list[int]:
     """items: [(видео, подпись HTML)] — одним сообщением-альбомом. → id сообщений ([] — не отправилось).
     Файлы ужимаются до ~14 МБ (edit.max_mb), так что 3 версии всегда влезают в один альбом; если вдруг нет —
@@ -351,6 +377,9 @@ def _on_press(q: dict) -> None:
                         msg["message_id"], cid)
             inbox.put({"text": instr, "id": 0, "reply_to": msg["message_id"], "ack": ack, "user": user})
             note = "Переделываю…"
+        elif key.startswith("pick:"):  # выбор из «предложи звуки…» (wish.offer)
+            _route({"pick": key[5:], "mid": msg["message_id"], "user": user})
+            note = "Ставлю во все следующие ролики ✅"
         elif key == "beep":
             _route({"beep": msg["message_id"], "user": user})
             note = "Список пиков — сейчас пришлю"

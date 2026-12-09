@@ -1148,9 +1148,10 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
                   f"*min(1,t/0.25)*min(1,({d:.2f}-t)/0.5)':d={d:.2f}:s=44100,"
                   f"aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}|{ms}[dk{k}]")
         fx.append(f"[dk{k}]")
-    if z0 is not None and e.get("boom", True):  # «бум» на панчлайне: низкий удар, свой синтез (без чужих звуков)
+    if z0 is not None and e.get("boom", True) and PUNCH != "none":  # «бум» на панчлайне (звук выбирает автор)
+        from . import sfx
         ms = int(max(z0, 0) * 1000)
-        fc.append(f"aevalsrc='0.9*sin(2*PI*(48+90*exp(-t*14))*t)*exp(-t*3.5)':d=1.3:s=44100,"
+        fc.append(f"{sfx.sound_src(PUNCH)},"
                   f"aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}|{ms}[bm]")
         fx.append("[bm]")
     fc.append(f"[ac]{''.join(fx)}amix=inputs={1 + len(fx)}:duration=first:normalize=0,"
@@ -1288,11 +1289,22 @@ def compilation(beats: list[tuple[Path, float, float]], title: str, out: Path, c
 
 
 # ---------- 3. баннер посередине ----------
-def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = True) -> dict[str, Path]:
+def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = True,
+             fx: list | None = None) -> dict[str, Path]:
     """Готовые версии ролика: с баннером — TikTok / YouTube (запикано) (+ Instagram, если задан banners.instagram);
-    без баннера — чистая для TikTok + YouTube (запикано)."""
+    без баннера — чистая для TikTok + YouTube (запикано).
+    fx — эффекты по просьбе автора [{at: секунда main, effect}] + edit.start_fx (во все ролики) — до баннера."""
     from concurrent.futures import ThreadPoolExecutor
 
+    from . import sfx
+    ev = list(fx or [])
+    if str(cfg["edit"].get("start_fx") or "none") in sfx.EFFECTS:
+        ev.append({"at": 0.05, "effect": str(cfg["edit"]["start_fx"])})
+    if ev:
+        try:
+            main = sfx.add_fx(main, ev, main.with_name(main.stem + "_fx.mp4"))
+        except Exception as ex:
+            log(f"   эффекты не вышли: {ex}")
     b, out = cfg["banners"], ROOT / "out"
     if with_banner:
         jobs = {"tiktok": (banner, main, ROOT / b["tiktok"], out / f"{base}_tiktok.mp4", cfg)}
@@ -1313,10 +1325,20 @@ def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = 
         LAST_YT = [[round(x, 3), round(y, 3), str(w)] for x, y, w in beeps]
     with ThreadPoolExecutor(max_workers=3) as ex:  # три кодирования одновременно — втрое быстрее
         fut = {k: ex.submit(j[0], *j[1:]) for k, j in jobs.items()}
-        return {k: f.result() for k, f in fut.items()}
+        res = {k: f.result() for k, f in fut.items()}
+    if main.stem.endswith("_fx"):
+        main.unlink(missing_ok=True)
+    return res
 
 
 LAST_YT: list | None = None  # пики последнего versions() во времени готового YouTube-ролика
+# 09.12: звук пика и «бум» на панчлайне выбирает автор («предложи звуки запикивания» → кнопка) — wish.apply_overrides
+BLEEP, PUNCH = "classic", "boom"
+
+
+def _bleep(d: float) -> str:
+    from . import sfx
+    return sfx.bleep_src(BLEEP, d)
 
 
 def rebleep(src: Path, beeps: list, out: Path) -> Path:
@@ -1327,7 +1349,7 @@ def rebleep(src: Path, beeps: list, out: Path) -> Path:
     fc = f"[0:a]{af}[aout]"
     if beeps:
         en = "+".join(f"between(t,{float(x):.3f},{float(y):.3f})" for x, y, *_ in beeps)
-        fc = (f"[0:a]{af},volume='if({en},0,1)':eval=frame[am0];sine=f=1000:d={d + 1:.2f},volume=0.25,{af},"
+        fc = (f"[0:a]{af},volume='if({en},0,1)':eval=frame[am0];{_bleep(d + 1)},{af},"
               f"volume='if({en},1,0)':eval=frame[sn];[am0][sn]amix=inputs=2:duration=first:normalize=0[aout]")
     _run(["-i", str(src), "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
           "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-map_metadata", "-1", str(out)], "пик")
@@ -1354,7 +1376,7 @@ def plain(main: Path, out: Path, cfg: dict, beeps: list | None = None) -> Path:
     fc = f"[0:a]{af}[aout]"
     if beeps:
         en = "+".join(f"between(t,{x:.3f},{y:.3f})" for x, y, _ in beeps)
-        fc = (f"[0:a]{af},volume='if({en},0,1)':eval=frame[am0];sine=f=1000:d={d + 1:.2f},volume=0.25,{af},"
+        fc = (f"[0:a]{af},volume='if({en},0,1)':eval=frame[am0];{_bleep(d + 1)},{af},"
               f"volume='if({en},1,0)':eval=frame[sn];[am0][sn]amix=inputs=2:duration=first:normalize=0[aout]")
     _run(["-i", str(main), "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-preset",
           "fast", "-crf", str(cfg["edit"]["crf"]), "-maxrate", f"{vk}k", "-bufsize", f"{vk}k", "-r", "30",
@@ -1378,7 +1400,7 @@ def banner(main: Path, banner_file: Path, out: Path, cfg: dict, beeps: list | No
     if beeps:
         en = "+".join(f"between(t,{x:.3f},{y:.3f})" for x, y, _ in beeps)
         ain += f",volume='if({en},0,1)':eval=frame[am0];" \
-               f"sine=f=1000:d={d + 1:.2f},volume=0.25,aformat=sample_rates=44100:channel_layouts=stereo," \
+               f"{_bleep(d + 1)},aformat=sample_rates=44100:channel_layouts=stereo," \
                f"volume='if({en},1,0)':eval=frame[sn];[am0][sn]amix=inputs=2:duration=first:normalize=0"
     fc = (f"[0:v]split=2[v1][v2];"
           f"[v1]trim=0:{mid},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={bd:.3f}[va];"
