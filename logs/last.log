@@ -1,72 +1,87 @@
-[22:11:28] режим: утренняя пачка в 07:00 (в очереди 0)
-[22:11:34] все записи и клипы разобраны — жду новый стрим
+[02:55:29] режим: утренняя пачка в 07:00 (в очереди 0)
+[02:55:34] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[22:31:38]    просмотры: не открылось (DownloadError)
+[03:04:40]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[22:31:39]    просмотры: не открылось (DownloadError)
-[22:31:44] все записи и клипы разобраны — жду новый стрим
-[22:39:57] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[22:51:54] все записи и клипы разобраны — жду новый стрим
+[03:04:45]    просмотры: не открылось (DownloadError)
+[03:15:51] все записи и клипы разобраны — жду новый стрим
+[03:25:59] 📈 свой TikTok: обновил просмотры у 5 роликов — учусь на них
+[03:26:02]    Gemini gemini-3.8-flash (ключ 1): HTTP 401 — отдыхает 360 мин
+[03:26:02]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[03:26:02]    Gemini gemini-3.5-flash (ключ 1): HTTP 401 — отдыхает 360 мин
+[03:27:08] 🧠 вкус «owner» обновлён (31 👍 / 18 👎):
+- Бери цельные IRL-истории с контрастом эмоций и яркой развязкой: неловкие моменты при родных, стрижки, пари, алко-байки и фейлы.
+- Игнорируй бытовуху «ни о чем» (сон, распутывание наушников) и подборки («CORE», «ТОП-5») — заходят только одиночные истории.
+- Текст хука должен строго соответствовать видео: не пиши про Рево, IQ-тест или падение, если этого нет в ролике.
+- Всегда показывай завязку, полный контекст и развязку ролика, не обрезай начало и конец.
+- Не теряй фокус с Колотая насовсем: вовремя возвращай на него камеру от гостей или бабушек.
+- Веди камеру за тем, кто активнее всего говорит или смеется, но избегай хаотичных скачков и дерганий.
+- Если суть в предмете или действии (экран телефона, ноутбук), показывай объект полностью без обрезки.
+- В нарезках с CS:GO размещай геймплей снизу, а веб-камеры уменьшай и расставляй по бокам.
+- Категорически избегай серого экрана и серых полос при кадрировании.
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[23:01:56]    просмотры: не открылось (DownloadError)
+[03:35:16]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[23:01:57]    просмотры: не открылось (DownloadError)
-[23:12:04] все записи и клипы разобраны — жду новый стрим
+[03:35:21]    просмотры: не открылось (DownloadError)
+[03:37:25] все записи и клипы разобраны — жду новый стрим
+[03:57:35] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[23:32:10]    просмотры: не открылось (DownloadError)
+[04:05:39]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[23:32:10]    просмотры: не открылось (DownloadError)
-[23:32:17] все записи и клипы разобраны — жду новый стрим
-[23:50:36] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[23:52:28] все записи и клипы разобраны — жду новый стрим
+[04:05:43]    просмотры: не открылось (DownloadError)
+[04:17:49] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[00:02:31]    просмотры: не открылось (DownloadError)
+[04:35:59]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[00:02:31]    просмотры: не открылось (DownloadError)
-[00:12:39] все записи и клипы разобраны — жду новый стрим
-[00:25:44] 📈 свой TikTok: обновил просмотры у 7 роликов — учусь на них
-[00:25:46]    Gemini gemini-3.8-flash (ключ 1): HTTP 401 — отдыхает 360 мин
-[00:25:46]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
-[00:25:46]    Gemini gemini-3.5-flash (ключ 1): HTTP 401 — отдыхает 360 мин
-[00:25:46]    Gemini gemini-3.5-flash (ключ 2): HTTP 429 — отдыхает 180 мин
-[00:25:46]    Gemini gemini-4-hydrogen (ключ 1): HTTP 401 — отдыхает 360 мин
-[00:26:13] 🧠 вкус «owner» обновлён (31 👍 / 18 👎):
-- Бери цельные одиночные IRL-истории с резким контрастом эмоций и четкой развязкой: неловкие моменты при маме или бабушках, эмоциональный интерактив с донатами, абсурдные пари и шутки, алко-байки, стрижки и физические фейлы.
-- Отсеивай скучную бытовуху «ни о чем» (сон на стриме, распутывание наушников) и слабые подборки («КАЛАТАЙ CORE», «ТОП-5») — одиночные истории заходят намного лучше.
-- Не обрезай начало и не обрывай ролик до развязки: зритель должен понимать завязку, контекст (например, содержание хейтерского комментария) и видеть финальную реакцию.
-- Хук должен строго соответствовать кадру и словам в нарезке: нельзя писать про Рево, тест на IQ или падение с кровати, если этого нет в самом ролике.
-- Не теряй Колотая из кадра и вовремя возвращай на него фокус от гостей или бабушек, чтобы акцент не уходил в сторону.
-- Следи за лицом того, кто в моменте активнее всего двигается, говорит или смеется, чтобы живая реакция не оставалась за кадром.
-- Избегай лишнего шевеления и резких скачков камеры.
-- Если суть момента в предмете, телефоне (кружочек) или действии сбоку (удар по ноутбуку), не уводи камеру и показывай полный экран без обрезки объекта.
-- В нарезках с CS:GO размещай игру снизу так, чтобы она хорошо просматривалась, а веб-камеры уменьшай и ставь слева и справа.
+[04:36:02]    просмотры: не открылось (DownloadError)
+[04:38:07] все записи и клипы разобраны — жду новый стрим
+[04:58:18] все записи и клипы разобраны — жду новый стрим
+[05:00:18] ☀️ отправляю пачку (ты): 0 роликов
+[05:00:19] ☀️ отправляю пачку (катюша): 0 роликов
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[05:06:26]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[05:06:29]    просмотры: не открылось (DownloadError)
+[05:18:36] все записи и клипы разобраны — жду новый стрим
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[05:36:43]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[05:36:46]    просмотры: не открылось (DownloadError)
+[05:38:51] все записи и клипы разобраны — жду новый стрим
+[05:59:01] все записи и клипы разобраны — жду новый стрим
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[06:07:06]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[06:07:09]    просмотры: не открылось (DownloadError)
+[06:19:16] все записи и клипы разобраны — жду новый стрим
+[06:26:23] 📈 свой TikTok: обновил просмотры у 4 роликов — учусь на них
+[06:26:25]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[06:27:31] 🧠 вкус «owner» обновлён (31 👍 / 18 👎):
+- Выбирай цельные сюжетные IRL-истории с понятной завязкой и смешной развязкой (стрижки, алко-байки, пари, неловкости при родных).
+- Не бери подборки («CORE», «ТОП-5») и бытовуху без панчлайна (сон, наушники) — автор принимает только одиночные истории.
+- Текст хука обязан строго соответствовать видео: не упоминай то, чего нет в кадре (Рево, IQ-тест, падение с кровати).
+- Сохраняй полную историю от начала до конца: не обрезай завязку и доводи ролик до финального угара.
+- Следи за лицом того, кто активно говорит или смеется, но переключай камеру плавно и без хаотичной тряски.
+- Не теряй Колотая из кадра насовсем: вовремя возвращай на него фокус от гостей и участников.
+- Показывай ключевой предмет или экран (ноутбук, кружочек на телефоне) полностью, не обрезай его кадрированием.
+- В видео с CS:GO размещай геймплей снизу, а веб-камеры уменьшай и расставляй по бокам.
 - Категорически не используй серый экран и серые полосы при кадрировании.
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[00:33:16]    просмотры: не открылось (DownloadError)
+[06:37:39]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[00:33:17]    просмотры: не открылось (DownloadError)
-[00:33:24] все записи и клипы разобраны — жду новый стрим
-[00:53:34] все записи и клипы разобраны — жду новый стрим
+[06:37:42]    просмотры: не открылось (DownloadError)
+[06:40:47] все записи и клипы разобраны — жду новый стрим
+ERROR: [tiktok:user] vur1zano: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
+[07:00:57]    конкуренты: @vur1zano не открылся (DownloadError)
+[07:01:10] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[01:03:36]    просмотры: не открылось (DownloadError)
+[07:08:15]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[01:03:37]    просмотры: не открылось (DownloadError)
-[01:13:45] все записи и клипы разобраны — жду новый стрим
+[07:08:17]    просмотры: не открылось (DownloadError)
+[07:21:24] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[01:33:50]    просмотры: не открылось (DownloadError)
+[07:38:32]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[01:33:51]    просмотры: не открылось (DownloadError)
-[01:33:57] все записи и клипы разобраны — жду новый стрим
-[01:54:08] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[02:04:11]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[02:04:12]    просмотры: не открылось (DownloadError)
-[02:14:19] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[02:34:26]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[02:34:28]    просмотры: не открылось (DownloadError)
-[02:34:33] все записи и клипы разобраны — жду новый стрим
-[02:54:44] все записи и клипы разобраны — жду новый стрим
+[07:38:34]    просмотры: не открылось (DownloadError)
+[07:41:39] все записи и клипы разобраны — жду новый стрим
 
