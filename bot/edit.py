@@ -1289,15 +1289,16 @@ def compilation(beats: list[tuple[Path, float, float]], title: str, out: Path, c
 
 # ---------- 3. баннер посередине ----------
 def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = True) -> dict[str, Path]:
-    """Готовые версии ролика: с баннерами — TikTok / Instagram / YouTube (запикано); без баннера — одна чистая
-    (TikTok и Instagram) + YouTube (запикано)."""
+    """Готовые версии ролика: с баннером — TikTok / YouTube (запикано) (+ Instagram, если задан banners.instagram);
+    без баннера — чистая для TikTok + YouTube (запикано)."""
     from concurrent.futures import ThreadPoolExecutor
 
     b, out = cfg["banners"], ROOT / "out"
     if with_banner:
-        jobs = {"tiktok": (banner, main, ROOT / b["tiktok"], out / f"{base}_tiktok.mp4", cfg),
-                "instagram": (banner, main, ROOT / b["instagram"], out / f"{base}_instagram.mp4", cfg),
-                "youtube": (banner, main, ROOT / b["youtube"], out / f"{base}_youtube.mp4", cfg, beeps)}
+        jobs = {"tiktok": (banner, main, ROOT / b["tiktok"], out / f"{base}_tiktok.mp4", cfg)}
+        if b.get("instagram"):  # 09.12: Instagram не ведём (instagram: "") — версии нет
+            jobs["instagram"] = (banner, main, ROOT / b["instagram"], out / f"{base}_instagram.mp4", cfg)
+        jobs["youtube"] = (banner, main, ROOT / b["youtube"], out / f"{base}_youtube.mp4", cfg, beeps)
     else:
         jobs = {"tiktok": (plain, main, out / f"{base}_clean.mp4", cfg),
                 "youtube": (plain, main, out / f"{base}_clean_youtube.mp4", cfg, beeps)}

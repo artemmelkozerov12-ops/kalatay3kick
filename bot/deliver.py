@@ -91,12 +91,13 @@ def clean(state: State, cfg: dict, user: str, day: str) -> tuple[int, int]:
 
 
 def pairs(files: dict, caps: list[str]) -> list:
-    """Видео + подписи: 3 версии с баннером или 2 без (чистая для TikTok/Instagram + запиканная для YouTube)."""
+    """Видео + подписи: TikTok и YouTube (запикано); Instagram — только если версия есть (с 09.12 не делаем)."""
     if "instagram" in files:
-        out = [(files["tiktok"], caps[0]), (files["instagram"], caps[1]), (files["youtube"], caps[2])]
+        out = [(files["tiktok"], caps[0]), (files["instagram"], caps[1]), (files["youtube"], caps[-1])]
     else:
-        out = [(files["tiktok"], caps[0].replace("🎵 <b>TikTok</b>", "🎵 <b>TikTok / Instagram</b> (без баннера)")),
-               (files["youtube"], caps[-1])]
+        tt = caps[0].replace("🎵 <b>TikTok</b>", "🎵 <b>TikTok</b> (без баннера)") if "_clean" in str(files["tiktok"]) \
+            else caps[0]
+        out = [(files["tiktok"], tt), (files["youtube"], caps[-1])]
     if files.get("raw"):  # исходник без монтажа — для своего монтажа
         out.append((files["raw"], "🎞 <b>Исходник без монтажа</b> — кусок стрима как есть (16:9). Монтируй по-своему."))
     return out
@@ -233,8 +234,8 @@ def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, use
             telegram.message("☀️ Доброе утро! За ночь ни одного годного ролика не набралось — "
                              "пришлю, как только сделаю.")
         return 0
-    kinds = "3 версии: TikTok, Instagram, YouTube" if users.profile(state, cfg, user)["banner"] else \
-        "2 версии: для TikTok/Instagram и запиканная для YouTube"
+    kinds = "2 версии: TikTok и YouTube (запикано)" if users.profile(state, cfg, user)["banner"] else \
+        "2 версии: для TikTok и запиканная для YouTube"
     telegram.message(header or f"☀️ <b>Доброе утро!</b> Ролики на сегодня: <b>{len(q)}</b> "
                      f"(каждый — {kinds}). Выкладывай в течение дня и отмечай кнопками.")
     QDIR.mkdir(parents=True, exist_ok=True)

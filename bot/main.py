@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users
+from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users, wish
 from .brain import Brain, fix_letters, fix_spelling
 from .media import loudness_track
 from .state import LOCK, State
@@ -814,7 +814,7 @@ def tick() -> None:
                     telegram.allowed = {v: u for u, v in users.chats(state).items() if v}
                     p = users.profile(state, cfg, k)
                     state.flags[f"owe_{k}"] = int(cfg["formats"].get("guest_first", p["per_day"]))  # сразу, не ждать утра
-                    kinds = ("3 версии с баннером: TikTok, Instagram и запиканная для YouTube" if p["banner"] else
+                    kinds = ("2 версии с баннером: TikTok и запиканная для YouTube" if p["banner"] else
                              "смонтированное для TikTok (без баннера) и запиканное для YouTube")
                     if p.get("raw"):
                         kinds += ", плюс исходник без монтажа"
@@ -1004,6 +1004,8 @@ def tick() -> None:
         cfg["_taste"], cfg["_seed"] = taste.prompt(state, cur), cur == users.OWNER
         if cur == users.OWNER and state.flags.get("week_lessons"):  # выводы недельного отчёта — в отбор и хуки
             cfg["_taste"] += "\nВЫВОДЫ ПО ПРОСМОТРАМ ЗА НЕДЕЛЮ:\n" + "\n".join(f"- {x}" for x in state.flags["week_lessons"])
+        cfg["_rules"] = wish.prompt_text(state, cur)  # правила, которые автор написал словами (09.12)
+        cfg["_taste"] += cfg["_rules"]  # → отбор (judge) и проверка готового ролика (review)
         cfg["edit"]["_mark"] = cfg["edit"].get("watermark", "") if cur == users.OWNER else \
             state.members.get(cur, {}).get("watermark", "")
         telegram.use("")
@@ -1122,6 +1124,7 @@ def run() -> int:
     cfg = load_config()
     http = Http(cfg)
     state = State.load()
+    wish.apply_overrides(state, cfg)  # настройки, которые автор менял словами в чате
     brain = Brain(cfg)
     s = cfg["schedule"]
     send = not args.no_send
@@ -1145,6 +1148,39 @@ def run() -> int:
             st.update(next=0, done=False, retry1=True)
 
     CTX.update(state=state, cfg=cfg, brain=brain, http=http, send=send)
+    if not state.flags.get("rule_pov_0912"):  # первое правило автора словами (09.12) — как если бы он его написал
+        state.flags["rule_pov_0912"] = True
+        wish.rules(state).append({
+            "text": "Заголовок — прямо суть: КТО и ЧТО, без «ПОВ» по привычке. Пример: не «ПОВ: БОИШЬСЯ ДОМОЙ К МАМЕ», "
+                    "а «СЫН ОЛЕГА БОИТСЯ ВАМОСА»; камера — на том, о ком заголовок.",
+            "check": "в заголовке нет лишнего «ПОВ», он называет, кто и что сделал",
+            "ts": utcnow().isoformat(), "by": users.OWNER, "src": "автор 09.12"})
+    if send and not state.flags.get("rebanner_0912"):  # 09.12: 4 ролика эфира 09.12 — с новым баннером, без Instagram
+        state.flags["rebanner_0912"] = True
+        kick.LIVE = bool(cfg["moments"].get("live"))  # ролики с ИДУЩЕГО эфира — запись должна находиться
+        state.save()
+        push_state()
+        todo = {"p1796845039450": None, "p1796846063726": None, "p1796847837494": None,
+                "p1796847060230": "заголовок без «ПОВ»: «СЫН ОЛЕГА *БОИТСЯ ВАМОСА*» — суть в том, что сын Олега боится "
+                                  "Вамоса; камера — на сыне Олега, его эмоции крупно"}
+        for pid, instr in todo.items():
+            rec = state.recipes.get(pid)
+            if not rec or rec.get("deleted"):
+                continue
+            try:
+                log(f"🔁 новый баннер: «{rec.get('caption', '')[:50]}»")
+                ans = fix.story(rec, instr, state, cfg, brain, http)
+                if ans is None and instr:  # Gemini устала — хотя бы баннер
+                    ans = fix.story(rec, None, state, cfg, brain, http)
+                if ans and ans.startswith("✅"):
+                    telegram.use(users.chats(state).get(rec.get("to", users.OWNER), ""))
+                    telegram.delete(rec.get("ids", []))  # старая версия (Instagram, старый баннер) — из чата
+                    telegram.use("")
+                    rec["deleted"] = True
+                state.save()
+                push_state()
+            except Exception as e:
+                log(f"   новый баннер: {type(e).__name__}: {e}")
     if send and not state.flags.get("menu_clean"):  # новая кнопка «🗑 Удалить невыложенные» — показать всем
         for u, chat in users.chats(state).items():
             if chat:
@@ -1160,7 +1196,7 @@ def run() -> int:
                 telegram.use(chat)
                 telegram.menu("💡 Новая кнопка внизу — <b>«Своя идея»</b>: скидываешь своё видео (или 2–3, можно "
                               "кружочки) и пишешь, как смонтировать, — я делаю ролик точно по заданию и присылаю "
-                              "версии для TikTok, Instagram и YouTube.")
+                              "версии для TikTok и YouTube.")
         telegram.use(users.chats(state)[users.OWNER])
         state.flags["menu_idea"] = True
     if send and not state.flags.get("new5"):  # 05.12: по 5 роликов с новым монтажом всем — сразу, сверх лимита

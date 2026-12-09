@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from . import compile, deliver, edit, idea, kick, learn, telegram, transcribe, users
+from . import compile, deliver, edit, idea, kick, learn, telegram, transcribe, users, wish
 from .brain import Brain
 from .state import State
 from .util import ROOT, Http, log
@@ -130,6 +130,26 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
                                                            if owe > 0 else "") +
                        (f"\n\n{deliver.status(state, cfg, user)}" if sent == 0 else ""), msg["id"])  # почему 0 — видно
         return
+    if not pid and not msg.get("reply_to"):  # 09.12: любая просьба — делаю, меняю настройку или запоминаю правило
+        telegram.use(users.chats(state).get(user, ""))
+        ans, todo = wish.handle(msg["text"].strip(), state, cfg, brain, user)
+        telegram.reply(ans, msg["id"])
+        if todo.get("send_now"):
+            n = todo["send_now"]
+            sent = deliver.now_batch(state, cfg, n, user=user)
+            state.flags["owe" if user == users.OWNER else f"owe_{user}"] = n - sent
+            telegram.use(users.chats(state).get(user, ""))
+            if sent < n:
+                telegram.message(f"⚡ Готовых было {sent}, ещё {n - sent} доделаю и пришлю.\n\n"
+                                 f"{deliver.status(state, cfg, user)}")
+        elif todo.get("find") and user == users.OWNER:
+            state.flags["order"] = {"text": todo["find"], "tried": 0}
+        elif todo.get("report"):
+            telegram.menu(learn.report(state, cfg, deliver._now(cfg).strftime("%Y-%m-%d"), user))
+        elif todo.get("week"):
+            telegram.message(learn.weekly(state, cfg, brain, user))
+        state.save()
+        return
     if not pid or pid not in state.recipes:
         why = "Не нашёл, к какому ролику это. " if msg.get("reply_to") else ""
         telegram.reply(f"{why}{HELP}\n\n{deliver.status(state, cfg, user)}", msg["id"])
@@ -158,6 +178,7 @@ def _ask(brain: Brain, cfg: dict, instr: str, current: dict, transcript: str = "
         user += f"\n\nДлина куска: {dur:.0f} с. Расшифровка (слово@секунда):\n{transcript}"
     if video:
         user += "\n\nПриложено видео всего куска стрима (время в нём = время в расшифровке) — смотри, где что происходит."
+    user += str(cfg.get("_rules") or "")  # правила автора (wish) — и в правках
     return brain.ask_text(cfg["edit_prompt"], user, EDIT, video)
 
 
@@ -194,7 +215,9 @@ def apply(d: dict, e: dict, dur: float) -> dict:
     return d
 
 
-def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Http) -> str | None:
+def story(rec: dict, instr: str | None, state: State, cfg: dict, brain: Brain, http: Http) -> str | None:
+    """Перемонтаж ролика по просьбе instr (Gemini переводит в параметры). instr=None — тот же монтаж без Gemini
+    (например, заменить баннер)."""
     vod = kick.find(http, cfg["channel"]["slug"], rec["vod"])
     if not vod:
         return "⚠️ Эта запись уже удалена с Kick — переделать не могу."
@@ -210,11 +233,14 @@ def story(rec: dict, instr: str, state: State, cfg: dict, brain: Brain, http: Ht
                                      "youtube_title", "style")}
         cur["framing"] = cur["framing"] or {"mode": "faces", "x": 0.5}
         cur["camera"] = d.get("camera") or []
-        prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")  # Gemini видит, где что происходит (удар, монитор)
-        e = _ask(brain, cfg, instr, cur, transcribe.as_text(words), dur, prx)
-        prx.unlink(missing_ok=True)
-        if not e:
-            return None
+        if instr is None:  # без изменений: тот же рецепт (новый баннер / набор версий)
+            e = {"answer": "новый баннер"}
+        else:
+            prx = edit.proxy(src, WORK / f"{src.stem}_360.mp4")  # Gemini видит, где что происходит (удар, монитор)
+            e = _ask(brain, cfg, instr, cur, transcribe.as_text(words), dur, prx)
+            prx.unlink(missing_ok=True)
+            if not e:
+                return None
         d = apply(d, e, dur)
         p = edit.plan(d, words, cfg, dur)
         if not p:
