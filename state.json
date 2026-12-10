@@ -13793,9 +13793,9 @@
   },
   "281290608196496": {
    "title": "клип зрителей: бобр куколд",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -87487,7 +87487,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-10T20:56:09.272186+00:00",
+  "views_check": "2026-12-10T21:26:41.568107+00:00",
   "comp_day": "2026-12-10",
   "report_day": "2026-12-10",
   "owe_m1": 0,
