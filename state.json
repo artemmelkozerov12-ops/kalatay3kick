@@ -13049,9 +13049,9 @@
   },
   "213898757485663": {
    "title": "клип зрителей: ми",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -81533,7 +81533,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-10T06:40:21.143548+00:00",
+  "views_check": "2026-12-10T07:11:58.415935+00:00",
   "comp_day": "2026-12-10",
   "report_day": "2026-12-09",
   "owe_m1": 0,
