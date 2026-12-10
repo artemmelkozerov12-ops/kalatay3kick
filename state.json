@@ -13444,9 +13444,9 @@
   },
   "36165081356152": {
    "title": "клип зрителей: fdse",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
