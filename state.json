@@ -14524,9 +14524,9 @@
   },
   "108942883275921": {
    "title": "клип зрителей: hotel",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -29870,7 +29870,7 @@
   }
  ],
  "comp": {
-  "since": 90,
+  "since": 91,
   "day": "2026-12-11",
   "n": 0,
   "last_kind": "top3"
