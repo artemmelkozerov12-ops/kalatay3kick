@@ -15765,9 +15765,9 @@
   },
   "188612966242009": {
    "title": "клип зрителей: kalatay",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
