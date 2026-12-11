@@ -14558,9 +14558,9 @@
   },
   "154615396909170": {
    "title": "клип зрителей: ккк",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -29901,7 +29901,7 @@
   }
  ],
  "comp": {
-  "since": 91,
+  "since": 92,
   "day": "2026-12-11",
   "n": 0,
   "last_kind": "top3"
@@ -92424,7 +92424,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-11T05:04:24.390189+00:00",
+  "views_check": "2026-12-11T05:36:08.746318+00:00",
   "comp_day": "2026-12-10",
   "report_day": "2026-12-10",
   "owe_m1": 0,
