@@ -15298,9 +15298,9 @@
   },
   "191428942132326": {
    "title": "клип зрителей: гав гав гав",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -100683,7 +100683,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-11T20:52:04.166923+00:00",
+  "views_check": "2026-12-11T21:24:00.544156+00:00",
   "comp_day": "2026-12-11",
   "report_day": "2026-12-11",
   "owe_m1": 0,
