@@ -16892,9 +16892,9 @@
   },
   "101692301376373": {
    "title": "клип зрителей: pingggg",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -33594,7 +33594,7 @@
   }
  ],
  "comp": {
-  "since": 157,
+  "since": 158,
   "day": "2026-12-12",
   "n": 0,
   "last_kind": "top3"
