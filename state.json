@@ -16727,9 +16727,9 @@
   },
   "275457856631467": {
    "title": "клип зрителей: ggg",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
