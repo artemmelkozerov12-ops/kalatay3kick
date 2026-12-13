@@ -19453,9 +19453,9 @@
   },
   "183769784295283": {
    "title": "клип зрителей: gogomy",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
