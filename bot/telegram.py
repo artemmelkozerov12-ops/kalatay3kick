@@ -502,7 +502,7 @@ def _poll() -> None:
 
 
 MENU = {"keyboard": [[{"text": "📊 Обучение"}, {"text": "🔎 Найти момент"}, {"text": "⚡ Пришли 3"}],
-                     [{"text": "💡 Своя идея"}, {"text": "🎰 Вебка"}, {"text": "🗑 Удалить невыложенные"}]],
+                     [{"text": "💡 Своя идея"}, {"text": "🗑 Удалить невыложенные"}]],
         "resize_keyboard": True, "is_persistent": True}
 
 

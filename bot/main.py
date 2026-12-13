@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users, vebka, wish
+from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users, wish
 from .brain import Brain, fix_letters, fix_spelling
 from .media import loudness_track
 from .state import LOCK, State
@@ -846,10 +846,6 @@ def tick() -> None:
                 state.members.get(user, {}).get("watermark", "")  # правки — со знаком владельца ролика
             pk = lambda mid: users.pk(user, mid)
             if "media" in m:  # «💡 Своя идея»: пришло видео (подпись — задание)
-                if vebka.waiting(state, user) or vebka.wants(m.get("text", "")):  # «🎰 Вебка»: запись Upgrader
-                    telegram.reply(vebka.on_media(state, user, m["media"]), m["id"])
-                    state.save()
-                    continue
                 telegram.reply(idea.add_media(state, user, m["media"], m.get("text", "")), m["id"])
                 state.save()
                 continue
@@ -953,10 +949,6 @@ def tick() -> None:
                 idea.run(state, cfg, CTX["brain"], u)
                 state.save()
                 push_state()
-        if state.flags.get("vebka_todo"):
-            vebka.run(state, cfg, CTX["brain"], CTX["http"])
-            state.save()
-            push_state()
         if deliver.morning(cfg):
             now = deliver._now(cfg)
             day_s = now.strftime("%Y-%m-%d")
@@ -1230,12 +1222,13 @@ def run() -> int:
                               "Выложенные не трогаю. Текстом тоже можно: «удали 03.12».")
         telegram.use(users.chats(state)[users.OWNER])
         state.flags["menu_clean"] = True
-    if send and not state.flags.get("menu_vebka"):  # 13.12: новая кнопка «🎰 Вебка»
+    if send and not state.flags.get("menu_1312"):  # 13.12: «Вебку» отменили — вернуть кнопки внизу чата без неё
         telegram.use(users.chats(state)[users.OWNER])
-        telegram.menu("🎰 Новая кнопка внизу — <b>«Вебка»</b>: скидываешь чистую запись экрана Upgrader, я проверяю "
-                      "лимит 40 000 и ставлю под неё реакции Колотая. Без баннера.\n\nЕщё: баннер теперь полностью "
-                      "непрозрачный, серый стоп-кадр с зумом убран, в комиссию добавлен шестой судья.")
-        state.flags["menu_vebka"] = True
+        telegram.menu("✅ Формат «Вебка» убрал, кнопки внизу — как раньше.\n\nОсталось новое: баннер полностью "
+                      "непрозрачный, серый стоп-кадр с зумом убран, в комиссии шестой судья, картинка чётче.")
+        state.flags["menu_1312"] = True
+        for k in [k for k in state.flags if "vebka" in k]:
+            del state.flags[k]
         state.flags["wishes"] = [w for w in state.flags.get("wishes") or [] if "банер" not in w.get("text", "")]
     if send and not state.flags.get("menu_idea"):  # новая кнопка «💡 Своя идея» — показать всем
         for u, chat in users.chats(state).items():

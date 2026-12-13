@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from . import compile, deliver, edit, idea, kick, learn, sfx, telegram, transcribe, users, vebka, wish
+from . import compile, deliver, edit, idea, kick, learn, sfx, telegram, transcribe, users, wish
 from .brain import Brain
 from .state import State
 from .util import ROOT, Http, log
@@ -59,17 +59,6 @@ def handle(msg: dict, state: State, cfg: dict, brain: Brain, http: Http) -> None
     pid = state.posts.get(users.pk(user, msg.get("reply_to") or 0))
     low = msg["text"].strip().lower()
     url = learn.URL.search(msg["text"])
-    rec0 = state.recipes.get(pid) if pid else None
-    if vebka.wants(low) and (not pid or (rec0 or {}).get("type") == "vebka"):
-        telegram.use(users.chats(state).get(user, ""))
-        telegram.reply(vebka.on_text(state, user, low), msg["id"])
-        return
-    if rec0 and rec0.get("type") == "vebka" and not url:  # правка вебки = та же запись, другие реакции/кусок
-        telegram.use(users.chats(state).get(user, ""))
-        state.flags.setdefault("vebka_todo", []).append({"user": user, "file": rec0["file"]})
-        telegram.reply("🎰 В вебке умею менять реакцию и кусок записи — делаю другой вариант. Точечные правки "
-                       "(текст, эффекты) в этом формате пока не умею.", msg["id"])
-        return
     if "своя идея" in low and len(low) < 20:
         telegram.use(users.chats(state).get(user, ""))
         idea.start(state, user)
