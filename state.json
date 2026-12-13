@@ -19956,9 +19956,9 @@
   },
   "28300816813615": {
    "title": "клип зрителей: nfywb",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -40270,7 +40270,7 @@
   }
  ],
  "comp": {
-  "since": 267,
+  "since": 268,
   "day": "2026-12-13",
   "n": 0,
   "last_kind": "top3"
