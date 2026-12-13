@@ -458,8 +458,8 @@ def _on_message(m: dict) -> None:
     to = (m.get("reply_to_message") or {}).get("message_id", 0)
     mm = {"text": m["text"].strip(), "id": m["message_id"], "reply_to": to, "ack": 0, "user": user}
     try:
-        if to and fast and fast_wants and fast_wants(mm):  # ответ на список пиков / «почему плохо» — сразу
-            if to not in _bad_asked:
+        if fast and fast_wants and fast_wants(mm):  # список пиков / «почему плохо» / «⏸ Пауза» — сразу
+            if to and to not in _bad_asked:
                 mm["ack"] = reply("🔇 Принял — перепикиваю YouTube-версию, это секунд 20.", m["message_id"], cid)
             fastq.put(mm)
             return
@@ -506,11 +506,20 @@ MENU = {"keyboard": [[{"text": "📊 Обучение"}, {"text": "🔎 Найт
         "resize_keyboard": True, "is_persistent": True}
 
 
+PAUSED: set = set()  # чаты на паузе: у них внизу «▶️ Продолжить» вместо «⏸ Пауза» (ведёт main)
+
+
+def keyboard() -> dict:
+    """Кнопки внизу чата; последняя — по состоянию паузы этого чата."""
+    b = {"text": "▶️ Продолжить" if str(_chat()) in PAUSED else "⏸ Пауза"}
+    return dict(MENU, keyboard=MENU["keyboard"] + [[b]])
+
+
 def menu(text: str) -> None:
     """Сообщение с постоянными кнопками внизу чата (Обучение / Найти момент / Пришли 3)."""
     try:
         httpx.post(_api("sendMessage"), data={"chat_id": _chat(), "text": text, "parse_mode": "HTML",
-                                              "disable_web_page_preview": "true", "reply_markup": json.dumps(MENU)},
+                                              "disable_web_page_preview": "true", "reply_markup": json.dumps(keyboard())},
                    timeout=60)
     except Exception as e:
         log(f"Telegram menu: {type(e).__name__}: {e}")

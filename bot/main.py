@@ -368,6 +368,8 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
 def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota: int, send: bool) -> tuple[int, bool]:
     """Разобрать запись (с того места, где остановились), сделать до quota нарезок.
     → (сколько сделано, все модели Gemini устали)."""
+    if send and users.paused(state, users.OWNER) and idle(state, cfg):
+        return 0, True  # ⏸ пауза: ролики сейчас никому не нужны
     key = str(vod["id"])
     st = state.vods.setdefault(key, {"title": vod["title"][:80], "next": 0, "sent": 0, "done": False})
     per_vod = int(cfg["schedule"]["per_vod"]) + (4 if st.get("pass2") else 0)
@@ -409,6 +411,11 @@ def process(vod: dict, http: Http, brain: Brain, state: State, cfg: dict, quota:
     made = 0
     while st["next"] < len(cands) and made < quota and st["sent"] < per_vod:
         tick()  # между кусками: не пора ли утреннюю пачку, нет ли просьб о правке
+        if send and idle(state, cfg):
+            log("   ⏸ пауза — останавливаю поиск моментов")
+            cfg["_live"] = False
+            state.save()
+            return made, True
         if send:  # кому достанется ролик из этого куска: у кого больше не хватает (у каждого свой вкус)
             deliver.FOR = users.target(state, cfg, deliver.queue_mode(cfg), today(cfg)) or users.OWNER
             cfg["_taste"], cfg["_seed"] = taste.prompt(state, deliver.FOR), deliver.FOR == users.OWNER
@@ -531,6 +538,8 @@ def comp(http: Http, state: State, cfg: dict, send: bool, force: bool = False) -
     """Подборка «ТОП-5» или «… CORE:» (чередуем), когда пора: не больше comp_per_day в день и после comp_every
     историй. → 1, если отправлена."""
     f, day = cfg["formats"], today(cfg)
+    if send and not force and users.paused(state, users.OWNER):
+        return 0
     c = state.comp
     if c.get("day") != day:
         c.update(day=day, n=0)
@@ -665,11 +674,58 @@ def alive(deadline: float) -> bool:
     return time.monotonic() < deadline - 30 * 60 and not code_updated()
 
 
+# «⏸ Пауза» / «▶️ Продолжить» — кнопкой или словами, только когда это всё сообщение
+PAUSE = re.compile(r"^(⏸\ufe0f?\s*)?(/pause|пауза|(поставь |встань |бот )*(на )?паузу|стоп|"
+                   r"останови(сь)?( бота| ролики)?|(пока )?не (присылай|скидывай|шли)( пока)?( мне)?( пока)?( ролики)?)[.!]*$")
+RESUME = re.compile(r"^(▶\ufe0f?\s*)?(/resume|продолжи(ть|м)?|продолжай|возобнови(ть)?|сними (с )?паузу?ы?|"
+                    r"(снова )?присылай( снова)?( ролики)?)[.!]*$")
+
+
+def pause_word(m: dict) -> str:
+    """Сообщение — команда паузы? → "pause" / "resume" / ""."""
+    if not m.get("text") or m.get("reply_to"):
+        return ""
+    t = m["text"].strip().lower()
+    return "pause" if PAUSE.match(t) else "resume" if RESUME.match(t) else ""
+
+
+def sync_paused(state: State) -> None:
+    """Кому показывать кнопку «▶️ Продолжить»."""
+    telegram.PAUSED = {str(c) for u, c in users.chats(state).items() if users.paused(state, u)}
+
+
+def set_pause(state: State, cfg: dict, user: str, on: bool) -> str:
+    """Поставить/снять паузу этому человеку. → ответ в чат. Отложенные ролики пришлёт tick() (flags.resumed)."""
+    was = users.paused(state, user)
+    lst = [u for u in state.flags.get("paused") or [] if u != user]
+    state.flags["paused"] = lst + [user] if on else lst
+    wait = sum(1 for x in state.queue if x.get("to", users.OWNER) == user)
+    if on:
+        state.flags["owe" if user == users.OWNER else f"owe_{user}"] = 0  # старые «пришли N» и «найди» — отменяем
+        if user == users.OWNER:
+            state.flags.pop("order", None)
+        state.flags["resumed"] = [u for u in state.flags.get("resumed") or [] if u != user]
+        sync_paused(state)
+        return ("⏸ <b>Пауза.</b> Новые ролики не делаю и не присылаю, пока не нажмёшь «▶️ Продолжить».\n\n"
+                "Остальное работает: правки роликов, «Своя идея», «Пришли 3» (пришлю ровно столько и снова замолчу)."
+                + (f"\n\nГотовых в запасе: {wait} — пришлю после паузы." if wait else ""))
+    sync_paused(state)
+    if not was:
+        return "▶️ Я и так не на паузе — ролики делаю и присылаю как обычно."
+    state.flags["resumed"] = [u for u in state.flags.get("resumed") or [] if u != user] + [user]
+    CTX["wake"] = True
+    return "▶️ <b>Продолжаю.</b> " + (
+        (f"Отложенных роликов: {wait} — сейчас пришлю и начну делать новые." if wait else "Начинаю делать новые ролики, пришлю "
+         "по мере готовности.") if deliver.daytime(cfg) else "Сейчас ночь: ролики коплю и пришлю в 7:00.")
+
+
 def fast_wants(m: dict) -> bool:
     """Это быстрое дело (сделать сразу, в отдельном потоке, не дожидаясь конца монтажа)?"""
     if any(k in m for k in ("liked", "altpick", "link", "bad", "clean", "beep", "pick")):
         return True
     state = CTX.get("state")
+    if state and pause_word(m):
+        return True
     if state and m.get("text") and m.get("reply_to"):  # ответ на список пиков или на «почему плохо?»
         k = users.pk(m.get("user", users.OWNER), m["reply_to"])
         return k in state.flags.get("beep_lists", {}) or k in state.bad_prompts
@@ -683,6 +739,14 @@ def fast_handle(m: dict) -> None:
     chat = users.chats(state).get(user, "")
     telegram.use(chat)
     pk = lambda mid: users.pk(user, mid)
+    if pause_word(m):  # 13.12: «⏸ Пауза» / «▶️ Продолжить»
+        with LOCK:
+            txt = set_pause(state, cfg, user, pause_word(m) == "pause")
+            state.save()
+        log(f"⏸ пауза ({user}): {pause_word(m)}")
+        telegram.menu(txt)
+        push_state()
+        return
     if "pick" in m:  # 09.12: автор выбрал звук/цвет из «предложи…» → во все следующие ролики
         with LOCK:
             txt = wish.pick(m["pick"], state, cfg)
@@ -806,6 +870,11 @@ def tick() -> None:
     try:
         if deliver.due(state, cfg):
             deliver.deliver(state, cfg)
+        if state.flags.get("resumed"):  # сняли паузу: отложенные ролики — сразу (ночью — со всеми в 7:00)
+            for u in state.flags.pop("resumed"):
+                if deliver.daytime(cfg) and not users.paused(state, u):
+                    deliver.deliver(state, cfg, header="▶️ <b>Отложенные за время паузы ролики</b>", mark=False, only=u)
+            state.save()
         while not telegram.inbox.empty():
             m = telegram.inbox.get()
             if "join" in m:  # кто-то открыл ссылку-приглашение
@@ -984,7 +1053,8 @@ def tick() -> None:
                         push_state()
                 except Exception as e:
                     log(f"   конкуренты: {type(e).__name__}: {e}")
-            if to and now.strftime("%H:%M") >= to and state.flags.get("report_day") != day_s:
+            if to and now.strftime("%H:%M") >= to and state.flags.get("report_day") != day_s \
+                    and not users.paused(state, users.OWNER):
                 state.flags["report_day"] = day_s  # вечерний отчёт «чему научился»
                 telegram.use(users.chats(state)[users.OWNER])
                 telegram.menu("🌙 <b>Итоги дня</b>\n" + learn.report(state, cfg, day_s) +
@@ -992,7 +1062,8 @@ def tick() -> None:
                 state.save()
                 push_state()
             wk = now.strftime("%G-W%V")
-            if to and now.weekday() == 6 and now.strftime("%H:%M") >= to and state.flags.get("week_report") != wk:
+            if to and now.weekday() == 6 and now.strftime("%H:%M") >= to and state.flags.get("week_report") != wk \
+                    and not users.paused(state, users.OWNER):
                 state.flags["week_report"] = wk  # воскресенье вечером — отчёт за неделю (07.12)
                 try:
                     telegram.use(users.chats(state)[users.OWNER])
@@ -1109,11 +1180,19 @@ def send_subs(rec: dict | None, pid: str | None, state: State, cfg: dict, pk) ->
 
 def live_todo(http: Http, state: State, cfg: dict) -> list[dict]:
     """Идущий эфир, с которого ещё нет live_min нарезок (их делаем сверх дневного лимита)."""
+    if users.paused(state, users.OWNER):
+        return []  # сверх лимита — это всегда хозяину, а у него пауза
     try:
         return [v for v in kick.vods(http, cfg["channel"]["slug"]) if v.get("live") and
                 state.vods.get(str(v["id"]), {}).get("sent", 0) < int(cfg["moments"].get("live_min", 5))]
     except Exception:
         return []
+
+
+def idle(state: State, cfg: dict) -> bool:
+    """Кто-то на паузе, а остальным роликов хватает — работать не для кого (эфир сверх лимита — для хозяина)."""
+    return bool(state.flags.get("paused")) and left_today(state, cfg) <= 0 and \
+        (users.paused(state, users.OWNER) or not cfg.get("_live"))
 
 
 def left_today(state: State, cfg: dict) -> int:
@@ -1230,6 +1309,15 @@ def run() -> int:
         for k in [k for k in state.flags if "vebka" in k]:
             del state.flags[k]
         state.flags["wishes"] = [w for w in state.flags.get("wishes") or [] if "банер" not in w.get("text", "")]
+    sync_paused(state)
+    if send and not state.flags.get("menu_pause"):  # 13.12: новая кнопка «⏸ Пауза» — показать всем
+        for u, chat in users.chats(state).items():
+            if chat:
+                telegram.use(chat)
+                telegram.menu("⏸ Новая кнопка внизу — <b>«Пауза»</b>: нажал — новые ролики не делаю и не присылаю, пока "
+                              "не нажмёшь «▶️ Продолжить». Правки и «Своя идея» на паузе работают.")
+        telegram.use(users.chats(state)[users.OWNER])
+        state.flags["menu_pause"] = True
     if send and not state.flags.get("menu_idea"):  # новая кнопка «💡 Своя идея» — показать всем
         for u, chat in users.chats(state).items():
             if chat:
@@ -1293,7 +1381,8 @@ def run() -> int:
         left = left_today(state, cfg)
         live_need = live_todo(http, state, cfg)
         if left <= 0 and not live_need:
-            log(f"{s['clips_per_day']} нарезок готово — жду " +
+            deliver.DOING = ""
+            log("⏸ пауза — жду «▶️ Продолжить»" if idle(state, cfg) else f"{s['clips_per_day']} нарезок готово — жду " +
                 ("утренней отправки" if deliver.morning(cfg) else "следующего дня"))
         else:
             try:
@@ -1356,7 +1445,7 @@ def run() -> int:
         for _ in range(wait):  # ждём, но каждую минуту — кнопки, правки, 7:00
             time.sleep(60)
             tick()
-            if code_updated():
+            if code_updated() or CTX.pop("wake", None):  # обновление или сняли паузу — сразу за работу
                 break
         if code_updated():
             break

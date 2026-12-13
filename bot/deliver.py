@@ -140,21 +140,34 @@ def ship(state: State, cfg: dict, files: dict, caps: list[str], title: str, reci
     if state.flags.get(owe, 0) > 0:  # просили «пришли N», а готовых не хватило — шлём сразу
         state.flags[owe] -= 1
         return send_now(state, files, caps, title, recipe, label)
+    if users.paused(state, recipe.get("to", users.OWNER)):  # паузу нажали, пока ролик монтировался → в запас
+        if morning(cfg) and _ensure_release() and _store(state, files, caps, title, recipe, label):
+            return True
+        log("   ⏸ пауза: отложить ролик не вышло — не шлю")
+        return False
     if recipe.get("live"):  # с идущего эфира — сразу, хоть ночью: кто первым выложил, тот и собрал просмотры
         return send_now(state, files, caps, title, recipe, label)
     if morning(cfg) and daytime(cfg):  # днём (7:00–23:00) — сразу: автор оценивает и бот учится быстрее
         return send_now(state, files, caps, title, recipe, label)
     if morning(cfg) and _ensure_release():
-        names = [f.name for f in files.values()]
-        r = _gh("release", "upload", TAG, *[str(f) for f in files.values()], "--clobber")
-        if r.returncode == 0:
-            state.queue.append({"title": title, "label": label, "caps": caps, "files": names,
-                                "keys": list(files), "to": recipe.get("to", users.OWNER),
-                                "recipe": recipe, "ts": utcnow().isoformat()})
-            log(f"   📥 в очередь на утро ({len(state.queue)} шт.)")
+        if _store(state, files, caps, title, recipe, label):
             return True
-        log(f"   очередь: не загрузил ({r.stderr.strip()[:200]}) — шлю сразу")
+        log("   шлю сразу")
     return send_now(state, files, caps, title, recipe, label)
+
+
+def _store(state: State, files: dict, caps: list[str], title: str, recipe: dict, label: str) -> bool:
+    """Ролик — в очередь (файлы в релиз, запись в state.queue)."""
+    names = [f.name for f in files.values()]
+    r = _gh("release", "upload", TAG, *[str(f) for f in files.values()], "--clobber")
+    if r.returncode != 0:
+        log(f"   очередь: не загрузил ({r.stderr.strip()[:200]})")
+        return False
+    state.queue.append({"title": title, "label": label, "caps": caps, "files": names,
+                        "keys": list(files), "to": recipe.get("to", users.OWNER),
+                        "recipe": recipe, "ts": utcnow().isoformat()})
+    log(f"   📥 в очередь ({len(state.queue)} шт.)")
+    return True
 
 
 def daytime(cfg: dict) -> bool:
@@ -215,11 +228,13 @@ def deliver(state: State, cfg: dict, limit: int = 0, header: str = "", mark: boo
     day = _now(cfg).strftime("%Y-%m-%d")
     sent = 0
     for user in ([only] if only else [users.OWNER] + list(state.members)):
+        if not only and users.paused(state, user):
+            continue  # ⏸ пауза: его ролики подождут в очереди
         q = [it for it in state.queue if it.get("to", users.OWNER) == user]
         q = q[:limit] if limit else q
         telegram.use(users.chats(state).get(user, ""))
-        sent += _deliver_user(state, cfg, q, header, mark, user)
-    if mark and not state.queue:
+        sent += _deliver_user(state, cfg, q, header, mark, user, auto=not limit)
+    if mark and not [x for x in state.queue if not users.paused(state, x.get("to", users.OWNER))]:
         state.delivered = day
     telegram.use("")
     state.save()
@@ -227,7 +242,7 @@ def deliver(state: State, cfg: dict, limit: int = 0, header: str = "", mark: boo
     return sent
 
 
-def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, user: str) -> int:
+def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, user: str, auto: bool = False) -> int:
     log(f"☀️ отправляю пачку ({users.profile(state, cfg, user)['name']}): {len(q)} роликов")
     if not q:
         if mark:
@@ -241,6 +256,8 @@ def _deliver_user(state: State, cfg: dict, q: list, header: str, mark: bool, use
     QDIR.mkdir(parents=True, exist_ok=True)
     sent = 0
     for i, it in enumerate(q, 1):
+        if auto and users.paused(state, user):  # паузу нажали посреди пачки — остальное подождёт
+            break
         for name in it["files"]:
             _gh("release", "download", TAG, "--pattern", name, "--dir", str(QDIR), "--clobber")
         paths = [QDIR / n for n in it["files"]]
@@ -268,6 +285,8 @@ DOING = ""  # чем бот занят прямо сейчас (main пишет)
 def status(state: State, cfg: dict, user: str = users.OWNER) -> str:
     at = cfg["schedule"].get("deliver_at")
     now = f"\nСейчас: {DOING}" if DOING else ""
+    if users.paused(state, user):
+        return "⏸ Сейчас пауза: новые ролики сам не присылаю. Вернуть — кнопка «▶️ Продолжить»." + now
     if not at or not morning(cfg):
         return "Ролики присылаю сразу, как сделаю." + now
     n = sum(1 for it in state.queue if it.get("to", users.OWNER) == user)
