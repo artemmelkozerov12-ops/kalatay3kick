@@ -237,10 +237,17 @@ def apply(d: dict, e: dict, dur: float) -> dict:
         d["style"] = e["style"]
     if isinstance(e.get("zoom_at"), (int, float)) and 0 <= e["zoom_at"] < dur:
         d["zoom_at"] = float(e["zoom_at"])
-    if isinstance(e.get("framing"), dict) and e["framing"].get("mode") in ("faces", "point", "wide", "close"):
+    old_mode = (d.get("framing") or {}).get("mode")
+    if isinstance(e.get("framing"), dict) and e["framing"].get("mode") in ("faces", "point", "wide", "close", "follow"):
         d["framing"] = e["framing"]
-    if isinstance(e.get("camera"), list) and e["camera"]:
+    cam_new = isinstance(e.get("camera"), list) and e["camera"] and e["camera"] != d.get("camera")
+    if cam_new:
         d["camera"] = e["camera"]
+    elif (d.get("framing") or {}).get("mode") != old_mode and d.get("camera"):
+        # 10.12: «шире»/«лицо обрезано» — Gemini сменила общий кадр, а план камеры оставила старым (он главнее) →
+        # ролик выходил тем же. Новый кадр — на весь план камеры (время и x остаются).
+        m = d["framing"]["mode"]
+        d["camera"] = [dict(c, mode=m) for c in d["camera"]]
     return d
 
 

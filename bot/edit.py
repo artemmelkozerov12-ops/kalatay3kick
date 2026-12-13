@@ -1086,7 +1086,13 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
         else:
             pcw, px = frame_crop(fr, cfg)
             pfh, ptop = _geom(cfg, pcw)
-            x = f"{px:.0f}" if px is not None else _x_expr(track_x(src, s, t, pcw, target), sp)
+            if (fr or {}).get("mode") == "close" and px is not None:
+                # 10.12: «крупно» больше не стоит на месте — ведёт лицо человека у x (иначе он отходил, и пол-лица
+                # уезжало за край кадра); лицо всегда целиком в кадре (_follow)
+                cx0 = px + pcw / 2
+                px, x = None, _x_expr(track_x(src, s, t, pcw, lambda _t, c=cx0: c), sp)
+            else:
+                x = f"{px:.0f}" if px is not None else _x_expr(track_x(src, s, t, pcw, target), sp)
             fc.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps=30,crop={pcw}:{SRC_H}:x='{x}':y=0,split=2[a{i}][b{i}]")
             fc.append(f"[a{i}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=28:6,"
                       f"eq=brightness=-0.18[bg{i}]")
