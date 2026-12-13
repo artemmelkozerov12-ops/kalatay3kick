@@ -126216,7 +126216,11 @@
   },
   "wishes": [],
   "menu_1312": true,
-  "menu_pause": true
+  "menu_pause": true,
+  "paused": [
+   "owner"
+  ],
+  "resumed": []
  },
  "feedback": [
   {
