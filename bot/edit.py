@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -1171,7 +1172,7 @@ def _compose(segs: list[tuple[Path, float, float]], out: Path, cfg: dict, events
 
 def stylize(main: Path, style: str, tp: float | None, cfg: dict) -> dict | None:
     """Каждый ролик — по-своему (решение автора 05.12: «не шаблонно»). На панчлайне tp (секунда готового ролика):
-    freeze — стоп-кадр 0,8 с с наездом и вспышкой (комичное замирание); replay — тот же момент ещё раз медленнее
+    freeze — чистый стоп-кадр 0,8 с (13.12: без серого и наезда; сам бот его не ставит); replay — тот же момент ещё раз медленнее
     и крупнее («ещё раз, но медленно»). → {cut, add, r0, sl}: в секунду cut вставлено add секунд (для replay —
     кусок r0..cut, замедленный в sl раз) — чтобы сдвинуть пики мата; None — без стиля."""
     if style not in ("freeze", "replay") or tp is None:
@@ -1185,8 +1186,7 @@ def stylize(main: Path, style: str, tp: float | None, cfg: dict) -> dict | None:
         fc = (f"[0:v]trim=0:{cut:.3f},setpts=PTS-STARTPTS[a];"
               f"[0:v]trim=start={cut:.3f},setpts=PTS-STARTPTS,split=2[f0][b];"
               f"[f0]trim=end_frame=1,loop=loop={int(fd * 30)}:size=1:start=0,setpts=N/30/TB,"
-              f"scale=w='trunc({W}*(1+0.25*min(1,t/{fd}))/2)*2':h='trunc({H}*(1+0.25*min(1,t/{fd}))/2)*2':eval=frame,"
-              f"crop={W}:{H},eq=brightness='0.9*max(0,1-t/0.12)':eval=frame,hue=s=0.2,format=yuv420p[fz];"
+              f"format=yuv420p[fz];"  # 13.12: без серого и без наезда (решение автора)
               f"[a][fz][b]concat=n=3:v=1:a=0[v];"
               f"[0:a]atrim=0:{cut:.3f},asetpts=PTS-STARTPTS[aa];"
               f"anullsrc=r=44100:cl=stereo,atrim=0:{fd},aformat=sample_rates=44100:channel_layouts=stereo[sil];"
@@ -1313,6 +1313,7 @@ def versions(main: Path, beeps: list, cfg: dict, base: str, with_banner: bool = 
             log(f"   эффекты не вышли: {ex}")
     b, out = cfg["banners"], ROOT / "out"
     if with_banner:
+        keyed_banner(ROOT / b["youtube"])  # один раз, до параллельных кодирований
         jobs = {"tiktok": (banner, main, ROOT / b["tiktok"], out / f"{base}_tiktok.mp4", cfg)}
         if b.get("instagram"):  # 09.12: Instagram не ведём (instagram: "") — версии нет
             jobs["instagram"] = (banner, main, ROOT / b["instagram"], out / f"{base}_instagram.mp4", cfg)
@@ -1392,6 +1393,49 @@ def plain(main: Path, out: Path, cfg: dict, beeps: list | None = None) -> Path:
     return out
 
 
+def keyed_banner(src: Path) -> Path:
+    """Баннер на зелёном фоне → тот же баннер с прозрачным фоном, а сам — непрозрачный на 100% (13.12).
+    Раньше chromakey делал полупрозрачным и белое/серое/чёрное ВНУТРИ баннера (по цветности они недалеко от зелёного).
+    Теперь прозрачным становится только зелёное, СОЕДИНЁННОЕ с краем кадра; зелёные детали внутри (лампа кейса,
+    нож) остаются. Результат — .mov с альфой, один раз на файл баннера."""
+    import cv2
+    from .idea import probe
+
+    out = ROOT / "work" / f"key_{src.stem}_{src.stat().st_size}.mov"
+    if out.exists() and out.stat().st_size > 10_000:
+        return out
+    out.parent.mkdir(exist_ok=True)
+    w, h, _ = probe(src)
+    tmp = out.with_name(out.stem + f"_{threading.get_ident()}.mov")
+    rd = subprocess.Popen([FF, "-v", "error", "-i", str(src), "-vf", "fps=30", "-pix_fmt", "bgr24", "-f", "rawvideo", "-"],
+                          stdout=subprocess.PIPE)
+    wr = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{w}x{h}", "-r", "30",
+                           "-i", "-", "-i", str(src), "-map", "0:v", "-map", "1:a?", "-c:v", "png", "-c:a", "pcm_s16le",
+                           str(tmp)], stdin=subprocess.PIPE)
+    ker = np.ones((3, 3), np.uint8)
+    while True:
+        raw = rd.stdout.read(w * h * 3)
+        if len(raw) < w * h * 3:
+            break
+        f = np.frombuffer(raw, np.uint8).reshape(h, w, 3).copy()
+        b, g, r = (f[..., i].astype(np.int16) for i in range(3))
+        rest = np.maximum(b, r)
+        green = ((g - rest) > 70).astype(np.uint8)
+        n, lab = cv2.connectedComponents(green, connectivity=4)
+        edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        bg = (np.isin(lab, edge[edge > 0])).astype(np.uint8)
+        bg = cv2.dilate(bg, ker, iterations=1)  # 1 px каймы — смесь с зелёным
+        near = cv2.dilate(bg, ker, iterations=3).astype(bool)  # у самого края убираем зелёный отлив
+        f[..., 1] = np.where(near, np.minimum(g, rest), g).astype(np.uint8)
+        alpha = cv2.GaussianBlur((1 - bg) * 255, (3, 3), 0)  # гладкий край в 1 px, внутри — ровно 255
+        wr.stdin.write(np.dstack([f, alpha]).tobytes())
+    wr.stdin.close()
+    if wr.wait() or rd.wait():
+        raise RuntimeError("не вырезал фон баннера")
+    tmp.replace(out)
+    return out
+
+
 def banner(main: Path, banner_file: Path, out: Path, cfg: dict, beeps: list | None = None) -> Path:
     b = cfg["banners"]
     d = duration(main)
@@ -1411,7 +1455,7 @@ def banner(main: Path, banner_file: Path, out: Path, cfg: dict, beeps: list | No
     fc = (f"[0:v]split=2[v1][v2];"
           f"[v1]trim=0:{mid},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={bd:.3f}[va];"
           f"[v2]trim=start={mid},setpts=PTS-STARTPTS[vb];"
-          f"[1:v]scale={bw}:-2,chromakey={b['chroma']},format=rgba,setpts=PTS-STARTPTS+{mid}/TB[bn];"
+          f"[1:v]scale={bw}:-2,format=rgba,setpts=PTS-STARTPTS+{mid}/TB[bn];"
           f"[va][bn]overlay=(W-w)/2:(H-h)/2:enable='between(t,{mid},{mid + bd:.3f})':eof_action=pass[vab];"
           f"[vab][vb]concat=n=2:v=1:a=0,format=yuv420p[vout];"
           f"{ain},asplit=2[x1][x2];"
@@ -1419,7 +1463,7 @@ def banner(main: Path, banner_file: Path, out: Path, cfg: dict, beeps: list | No
           f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,asetpts=PTS-STARTPTS[ba];"
           f"[x2]atrim=start={mid},asetpts=PTS-STARTPTS[ab];"
           f"[aa][ba][ab]concat=n=3:v=0:a=1[aout]")
-    _run(["-i", str(main), "-i", str(banner_file), "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]",
+    _run(["-i", str(main), "-i", str(keyed_banner(banner_file)), "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]",
           "-c:v", "libx264", "-preset", "fast", "-crf", str(cfg["edit"]["crf"]), "-maxrate", f"{vk}k",
           "-bufsize", f"{vk}k", "-r", "30", "-c:a", "aac",
           "-b:a", "160k", "-movflags", "+faststart", "-map_metadata", "-1", str(out)], "баннер")

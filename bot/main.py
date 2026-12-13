@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users, wish
+from . import bleep, compile, deliver, edit, fix, idea, kick, learn, moments, taste, telegram, transcribe, users, vebka, wish
 from .brain import Brain, fix_letters, fix_spelling
 from .media import loudness_track
 from .state import LOCK, State
@@ -226,9 +226,11 @@ def make_one(vod: dict, c: dict, d: dict, words: list, src: Path, brain: Brain, 
             f"игра {lay['game'] if lay else 'весь экран'}{', вебок: ' + str(len(lay['cams'])) if lay else ''}")
     # стиль панчлайна — каждый ролик по-своему; два одинаковых подряд не делаем
     style = str(d.get("style") or "punch")
+    if style == "freeze":  # 13.12: стоп-кадр (серый + наезд) автору не нужен — только по его просьбе в правке
+        style = "punch"
     last = state.flags.get("styles", [])[-2:]
     if len(last) == 2 and last[0] == last[1] == style:
-        style = next(x for x in ("freeze", "replay", "punch", "clean") if x != style)
+        style = next(x for x in ("replay", "punch", "clean") if x != style)
     dur = edit.duration(src)
 
     def rend(p, caption, frame):
@@ -844,6 +846,10 @@ def tick() -> None:
                 state.members.get(user, {}).get("watermark", "")  # правки — со знаком владельца ролика
             pk = lambda mid: users.pk(user, mid)
             if "media" in m:  # «💡 Своя идея»: пришло видео (подпись — задание)
+                if vebka.waiting(state, user) or vebka.wants(m.get("text", "")):  # «🎰 Вебка»: запись Upgrader
+                    telegram.reply(vebka.on_media(state, user, m["media"]), m["id"])
+                    state.save()
+                    continue
                 telegram.reply(idea.add_media(state, user, m["media"], m.get("text", "")), m["id"])
                 state.save()
                 continue
@@ -947,6 +953,10 @@ def tick() -> None:
                 idea.run(state, cfg, CTX["brain"], u)
                 state.save()
                 push_state()
+        if state.flags.get("vebka_todo"):
+            vebka.run(state, cfg, CTX["brain"], CTX["http"])
+            state.save()
+            push_state()
         if deliver.morning(cfg):
             now = deliver._now(cfg)
             day_s = now.strftime("%Y-%m-%d")
@@ -1220,6 +1230,13 @@ def run() -> int:
                               "Выложенные не трогаю. Текстом тоже можно: «удали 03.12».")
         telegram.use(users.chats(state)[users.OWNER])
         state.flags["menu_clean"] = True
+    if send and not state.flags.get("menu_vebka"):  # 13.12: новая кнопка «🎰 Вебка»
+        telegram.use(users.chats(state)[users.OWNER])
+        telegram.menu("🎰 Новая кнопка внизу — <b>«Вебка»</b>: скидываешь чистую запись экрана Upgrader, я проверяю "
+                      "лимит 40 000 и ставлю под неё реакции Колотая. Без баннера.\n\nЕщё: баннер теперь полностью "
+                      "непрозрачный, серый стоп-кадр с зумом убран, в комиссию добавлен шестой судья.")
+        state.flags["menu_vebka"] = True
+        state.flags["wishes"] = [w for w in state.flags.get("wishes") or [] if "банер" not in w.get("text", "")]
     if send and not state.flags.get("menu_idea"):  # новая кнопка «💡 Своя идея» — показать всем
         for u, chat in users.chats(state).items():
             if chat:
