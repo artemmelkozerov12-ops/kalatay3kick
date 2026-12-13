@@ -126215,7 +126215,8 @@
    "edit.hook_zoom": 0.05
   },
   "wishes": [],
-  "menu_1312": true
+  "menu_1312": true,
+  "menu_pause": true
  },
  "feedback": [
   {
