@@ -20320,9 +20320,9 @@
   },
   "194955599034295": {
    "title": "клип зрителей: 1111",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -128946,7 +128946,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-14T04:48:21.975362+00:00",
+  "views_check": "2026-12-14T05:18:25.336297+00:00",
   "comp_day": "2026-12-13",
   "report_day": "2026-12-12",
   "owe_m1": 0,
