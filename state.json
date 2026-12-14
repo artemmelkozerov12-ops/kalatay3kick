@@ -20138,9 +20138,9 @@
   },
   "70515581194734": {
    "title": "клип зрителей: hdhgbfbn",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -40618,7 +40618,7 @@
   }
  ],
  "comp": {
-  "since": 271,
+  "since": 272,
   "day": "2026-12-13",
   "n": 0,
   "last_kind": "top3"
