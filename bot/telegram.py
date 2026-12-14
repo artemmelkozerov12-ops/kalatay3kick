@@ -444,16 +444,11 @@ def _on_message(m: dict) -> None:
         return
     if not m.get("text"):
         return
-    if not user:  # чужой: единственное, что можно, — подключиться по ссылке-приглашению хозяина
-        if uid == cid and re.fullmatch(r"[A-Za-z0-9]{6,12}", m["text"].strip()):  # код приглашения вручную
-            log("Telegram: кто-то прислал код приглашения")
-            inbox.put({"join": cid, "code": m["text"].strip(),
-                       "name": str((m.get("from") or {}).get("first_name", ""))[:30]})
-        elif m["text"].startswith("/start") and uid == cid:
-            parts = m["text"].split(" ", 1)
-            log(f"Telegram: кто-то нажал Start ({'с кодом' if len(parts) > 1 else 'без кода'})")
-            inbox.put({"join": cid, "code": parts[1].strip()[:40] if len(parts) > 1 else "",
-                       "name": str((m.get("from") or {}).get("first_name", ""))[:30]})
+    if not user:  # чужой: единственное, что можно, — подключиться по коду из ссылки хозяина; остальным молчим
+        t = m["text"].strip()
+        code = t[7:].strip() if t.startswith("/start ") else t
+        if uid == cid and re.fullmatch(r"[A-Za-z0-9]{6,40}", code):
+            inbox.put({"join": cid, "code": code, "name": str((m.get("from") or {}).get("first_name", ""))[:30]})
         return
     to = (m.get("reply_to_message") or {}).get("message_id", 0)
     mm = {"text": m["text"].strip(), "id": m["message_id"], "reply_to": to, "ack": 0, "user": user}

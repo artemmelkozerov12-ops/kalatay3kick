@@ -53,13 +53,7 @@ ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; ple
 [14:56:21]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
 [14:56:23]    просмотры: не открылось (DownloadError)
-[14:59:02] Telegram: кто-то нажал Start (без кода)
-[14:59:23] 👋 подключение «Larponver»: неверная/старая ссылка или без неё
-[15:05:11] Telegram: кто-то нажал Start (без кода)
-[15:05:31] 👋 подключение «Ivan»: неверная/старая ссылка или без неё
 [15:07:32] ⏸ пауза — жду «▶️ Продолжить»
-[15:16:48] Telegram: кто-то нажал Start (без кода)
-[15:17:36] 👋 подключение «︎ ︎ ︎ ᅠ»: неверная/старая ссылка или без неё
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
 [15:26:40]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
@@ -67,26 +61,14 @@ ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; ple
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
 [15:26:43]    просмотры: не открылось (DownloadError)
 [15:27:43] ⏸ пауза — жду «▶️ Продолжить»
-[15:32:29] Telegram: кто-то нажал Start (без кода)
-[15:32:46] 👋 подключение «︎ ︎ ︎ ᅠ»: неверная/старая ссылка или без неё
 [15:47:49] ⏸ пауза — жду «▶️ Продолжить»
-[15:55:23] Telegram: кто-то нажал Start (без кода)
-[15:55:50] 👋 подключение «Владислав»: неверная/старая ссылка или без неё
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
 [15:56:53]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 [15:56:55]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
 [15:56:57]    просмотры: не открылось (DownloadError)
-[16:04:10] Telegram: кто-то нажал Start (без кода)
-[16:04:58] 👋 подключение «0909090990»: неверная/старая ссылка или без неё
 [16:07:59] ⏸ пауза — жду «▶️ Продолжить»
-[16:22:48] Telegram: кто-то нажал Start (без кода)
-[16:23:03] 👋 подключение «matey0168»: неверная/старая ссылка или без неё
-[16:23:46] Telegram: кто-то нажал Start (без кода)
-[16:24:05] 👋 подключение «matey0168»: неверная/старая ссылка или без неё
-[16:25:13] Telegram: кто-то нажал Start (без кода)
-[16:26:06] 👋 подключение «matey0168»: неверная/старая ссылка или без неё
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
 [16:27:11]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
@@ -114,16 +96,10 @@ ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some a
 - Не обрезать ключевые детали и реакции: если показывают телефон (кружочек), ноутбук или действие идёт широко, открывать видео во весь экран общим планом.
 - В игровых роликах (CS:GO) ставить экран с игрой снизу, а уменьшенные вебки стримеров разводить по бокам слева и справа.
 - Категорически не делать серый фон/экран и зум поверх него.
-[16:44:29] Telegram: кто-то нажал Start (без кода)
-[16:45:23] 👋 подключение «.»: неверная/старая ссылка или без неё
-[16:46:45] Telegram: кто-то нажал Start (без кода)
-[16:47:24] 👋 подключение «Kkk»: неверная/старая ссылка или без неё
 [16:52:36]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
 [16:52:36]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
 [16:53:51]    Gemini gemini-3.5-flash (ключ 1): HTTP 504 — повторю через 45 с
-[16:54:20] Telegram: кто-то нажал Start (без кода)
 [16:54:56] 💬 просьба (chat): «Что это за люди?»
-[16:54:56] 👋 подключение «Ярослав»: неверная/старая ссылка или без неё
 [16:54:57] Telegram sendMessage: ConnectError: [Errno 104] Connection reset by peer
 [16:56:58] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
@@ -132,24 +108,6 @@ ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; ple
 [16:58:02]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
 [16:58:04]    просмотры: не открылось (DownloadError)
-[16:59:40] Telegram: кто-то нажал Start (без кода)
-[16:59:47] Telegram: кто-то нажал Start (без кода)
-[16:59:48] Telegram: кто-то нажал Start (без кода)
-[16:59:49] Telegram: кто-то нажал Start (без кода)
-[16:59:49] Telegram: кто-то нажал Start (без кода)
-[16:59:49] Telegram: кто-то нажал Start (без кода)
-[16:59:49] Telegram: кто-то нажал Start (без кода)
-[16:59:50] Telegram: кто-то нажал Start (без кода)
-[17:00:04] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:05] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
 [17:00:09] Telegram reply: ConnectError: [Errno 104] Connection reset by peer
-[17:00:10] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:11] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:12] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:13] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:14] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:15] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
-[17:00:24] Telegram: кто-то нажал Start (без кода)
-[17:01:19] 👋 подключение «🪖🦾weezz1yyyy🦾🪖»: неверная/старая ссылка или без неё
 [17:17:22] ⏸ пауза — жду «▶️ Продолжить»
 
