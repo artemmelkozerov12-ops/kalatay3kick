@@ -1,148 +1,100 @@
-па)
-[07:42:59]    (Gemini 6 с, без Whisper)
-[07:42:59]    → 8/10 [gemini-3.5-flash-lite] «КОГДА РЕШИЛ ПОКАЗАТЬ *КЕНГУРУ*» кадр=wide — Парень пытается изобразить кенгуру и прыгает под смех стримера и друзей, яркий и забавный момент без лишней бо
-[07:43:01]    1080p: сдвиг +0.00 с, точных слов 22
-[07:43:50]    🎥 лицо в кадре 100%
-[07:44:10]    🎞 стиль панчлайна: replay (+4.3 с)
-[07:44:19]    🧑‍🤝‍🧑 комиссия (5/6 досмотрели): Даня, 14: досмотрел 👍; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍; Олег, 35: ушёл на 5 с (обрезать воду); Вика, 16: досмотрел 👍; Серёга, 27: досмотрел 👍 ↗
-[07:44:19]    👀 проверка зрителем: 9/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Стример с друзьямиугарают на стриме, пытаясь изображать животных по заказу чата » — нет
-[07:44:51]    0918_0_tiktok.mp4: видео 25.2 с + баннер 4.8 с с 15.0 по 19.8 с → итог 30.0 с
-[07:44:52]    0918_0_youtube.mp4: видео 25.2 с + баннер 4.8 с с 15.0 по 19.8 с → итог 30.0 с
-[07:44:57]    ✅ отправлено: «КОГДА РЕШИЛ ПОКАЗАТЬ *КЕНГУРУ*» 
-[07:44:57]    запись разобрана: нарезок 1
-[07:45:00] 🎬 «клип зрителей: KISS» (23.09, 0.0 ч) — уже сделано 0
-[07:45:00] 🔎 [1/1] 0:00:00–0:00:43 (30 просмотров у клипа)
-[07:45:18]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
-[07:45:23]    (Gemini 13 с, без Whisper)
-[07:45:23]    → 8/10 [gemini-3.5-flash-lite] «КОЛОТАЙ ПОПАЛ В *РАЙСКИЙ ПЛЕН*» кадр=faces — Девушки на стриме одновременно целуют растерянного Колотая с двух сторон под бурный смех.
-[07:45:28]    1080p: сдвиг +0.00 с, точных слов 36
-[07:45:28]    📢 хук → самый громкий момент (2.2 с истории, +25 дБ к хуку Gemini)
-[07:46:23]    🎥 лицо в кадре 100%
-[07:46:27]    🧑‍🤝‍🧑 комиссия (5/6 досмотрели): Даня, 14: досмотрел 👍; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел; Олег, 35: ушёл на 5 с; Вика, 16: досмотрел; Серёга, 27: досмотрел 👍
-[07:46:27]    👀 проверка зрителем: 7/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Колотай сидит с двумя девушками на стриме, они заставляют его целоваться в щеку,» — нет
-[07:46:57]    0923_0_tiktok.mp4: видео 20.3 с + баннер 4.8 с с 12.6 по 17.4 с → итог 25.1 с
-[07:46:57]    0923_0_youtube.mp4: видео 20.3 с + баннер 4.8 с с 12.6 по 17.4 с → итог 25.1 с
-[07:47:01]    ✅ отправлено: «КОЛОТАЙ ПОПАЛ В *РАЙСКИЙ ПЛЕН*» 
-[07:47:01]    запись разобрана: нарезок 1
-[07:47:03] 🎬 «клип зрителей: ddd» (17.09, 0.0 ч) — уже сделано 0
+[11:55:45] режим: утренняя пачка в 07:00 (в очереди 0)
+[11:55:48] ⏸ пауза — жду «▶️ Продолжить»
+[11:59:09] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[12:04:32] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[12:08:13] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[12:11:54] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[12:15:51] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[07:47:06]    просмотры: не открылось (DownloadError)
+[12:19:54]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[07:47:08]    просмотры: не открылось (DownloadError)
+[12:19:55]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[07:47:09]    просмотры: не открылось (DownloadError)
-[07:47:09] 🔎 [1/1] 0:00:00–0:00:30 (30 просмотров у клипа)
-[07:47:24]    (Gemini 7 с, без Whisper)
-[07:47:24]    → 3/10 [gemini-3.5-flash-lite] «ЧТО ОНИ *ОБСУЖДАЮТ* НА СТРИМЕ» кадр=wide — Ролик представляет собой обычный долгий разговор ребят без четкой кульминации, развязки и яркого панчлайна, су
-[07:47:24]    запись разобрана: нарезок 0
-[07:47:27] 🎬 «клип зрителей: bobr» (12.09, 0.0 ч) — уже сделано 0
-[07:47:27] 🔎 [1/1] 0:00:00–0:00:53 (30 просмотров у клипа)
-[07:47:40]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
-[07:47:44]    (Gemini 12 с, без Whisper)
-[07:47:44]    → 3/10 [gemini-3.5-flash-lite] «КРУТКА КЕЙСОВ НА СТРИМЕ» кадр=point — Стрим казино и апгрейдов в CS2 без понятной истории, диалогов и сюжета, только крутка предметов и маты.
-[07:47:44]    запись разобрана: нарезок 0
-[07:47:46] 🎬 «клип зрителей: 543» (10.09, 0.0 ч) — уже сделано 0
-[07:47:46] 🔎 [1/1] 0:00:00–0:01:44 (30 просмотров у клипа)
-[07:48:32]    (Gemini 21 с, без Whisper)
-[07:48:32]    → 9/10 [gemini-3.5-flash-lite] «КОЛОТАЮ *СБРИЛИ* ВОЛОСЫ» кадр=follow — Колотаєві голять голову машиною, він зривається і кричить від болю або невдачі, після чого тікає та лається — 
-[07:48:32]    🧺 в копилку подборок: +1 (всего 1312)
-[07:48:40]    1080p: сдвиг +0.00 с, точных слов 49
-[07:49:37]    🎥 лицо в кадре 100%
-[07:49:42]    🧑‍🤝‍🧑 комиссия (6/6 досмотрели): Даня, 14: досмотрел 👍 ↗; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍 ↗; Олег, 35: досмотрел; Вика, 16: досмотрел 👍; Серёга, 27: досмотрел 👍 ↗
-[07:49:42]    👀 проверка зрителем: 9/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Колотаю сбривают волосы на стриме, он злится и орет на друга.» — нет
-[07:50:24]    0910_0_tiktok.mp4: видео 30.6 с + баннер 4.8 с с 17.7 по 22.5 с → итог 35.4 с
-[07:50:24]    0910_0_youtube.mp4: видео 30.6 с + баннер 4.8 с с 17.7 по 22.5 с → итог 35.4 с
-[07:50:30]    ✅ отправлено: «КОЛОТАЮ *СБРИЛИ* ВОЛОСЫ» 
-[07:50:30]    запись разобрана: нарезок 1
-[08:05:09] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[08:10:38] ⏸ пауза — жду «▶️ Продолжить»
+[12:19:56]    просмотры: не открылось (DownloadError)
+[12:30:43] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[12:35:58] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[08:17:41]    просмотры: не открылось (DownloadError)
+[12:50:02]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[08:17:43]    просмотры: не открылось (DownloadError)
+[12:50:03]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[08:17:44]    просмотры: не открылось (DownloadError)
-[08:30:46] ⏸ пауза — жду «▶️ Продолжить»
+[12:50:04]    просмотры: не открылось (DownloadError)
+[12:56:05] ⏸ пауза — жду «▶️ Продолжить»
+[13:16:10] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[08:47:53]    просмотры: не открылось (DownloadError)
+[13:20:12]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[08:47:54]    просмотры: не открылось (DownloadError)
+[13:20:13]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[08:47:56]    просмотры: не открылось (DownloadError)
-[08:50:57] ⏸ пауза — жду «▶️ Продолжить»
-[09:11:03] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[09:18:07]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[09:18:09]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[09:18:11]    просмотры: не открылось (DownloadError)
-[09:31:13] ⏸ пауза — жду «▶️ Продолжить»
-[09:38:47] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[09:48:20]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[09:48:22]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[09:48:23]    просмотры: не открылось (DownloadError)
-[09:51:24] ⏸ пауза — жду «▶️ Продолжить»
-[10:10:12] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[10:10:29] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[10:11:31] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[10:18:34]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[10:18:36]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[10:18:37]    просмотры: не открылось (DownloadError)
-[10:25:03] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[10:31:40] ⏸ пауза — жду «▶️ Продолжить»
-[10:40:46] 📈 свой TikTok: обновил просмотры у 2 роликов — учусь на них
-[10:40:51]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[10:40:54]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[10:41:08] 🧠 вкус «owner» обновлён (37 👍 / 19 👎):
-- Текст в хуке и названии должен строго соответствовать видео: не упоминать детали (IQ-тест, Рево, падения), которых нет в кадре или звуке.
-- В каждом ролике должна быть понятная завязка, развитие и финал; бессюжетные моменты и ролик с незавершенной сутью отклоняются.
-- Камера должна динамично следить за говорящим и наиболее эмоциональным персонажем, вовремя возвращая фокус на Колотая.
-- Обязательно показывать объект разговора или реакции (телефон с кружочком, ноутбук), не уводя камеру в ключевой момент.
-- В игровых моментах (CS:GO) снизу обязательно показывать сам геймплей, а веб-камеры участников расставлять по бокам.
+[13:20:14]    просмотры: не открылось (DownloadError)
+[13:31:49] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[13:36:16] ⏸ пауза — жду «▶️ Продолжить»
+[13:41:20] 📈 свой TikTok: обновил просмотры у 2 роликов — учусь на них
+[13:42:36]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[13:42:44]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[13:42:57] 🧠 вкус «owner» обновлён (37 👍 / 19 👎):
+- Текст в хуке обязан строго соответствовать видео: не упоминай предметы или события (Рево, IQ-тест, падение с кровати), которых нет в кадре.
+- Каждый ролик должен иметь понятную завязку без урезанного начала, логичное развитие и завершенный финал.
+- Плавно веди камеру за тем персонажем, кто активно говорит или производит действие, не теряя из вида Колотая.
+- Обязательно показывай предмет обсуждения (телефон с кружочком, ноутбук), не уводя камеру и не обрезая важный кадр.
+- В игровых роликах (CS:GO) снизу обязательно показывай геймплей, а веб-камеры участников размещай по бокам.
 - Категорически запрещено использовать серый фон, рамки и применять зум вместе с серым фоном.
-- Брать динамичные и сюжетные моменты: физические фейлы, абсурдные пари и контракты, угарные истории из жизни, стрижки и перформансы.
+- Бери сюжетные и эмоциональные моменты: дикие истории с угаром, фейлы, стрижки налысо, розыгрыши, удушающие и абсурдные пари.
+- Отбраковывай скучные и пассивные видео без действия и сюжета (где стример засыпает или просто молча сидит).
+[13:50:37] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[10:49:14]    просмотры: не открылось (DownloadError)
+[13:51:02]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[10:49:15]    просмотры: не открылось (DownloadError)
+[13:51:03]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[10:49:18]    просмотры: не открылось (DownloadError)
-[10:52:22] ⏸ пауза — жду «▶️ Продолжить»
-[10:57:38]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
-[10:58:06]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[10:58:11]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[10:58:30] 🧠 вкус «owner» обновлён (37 👍 / 19 👎):
-- Текст в хуке и заголовке должен на 100% соответствовать происходящему: запрещено упоминать детали (IQ-тест, Рево, падение), которых нет в кадре или звуке.
-- Каждое видео должно иметь понятную завязку (без урезанного начала), развитие и завершенный финал.
-- Динамично и плавно следи камерой за лицом говорящего или наиболее эмоционального персонажа, обязательно возвращая фокус на Колотая.
-- Обязательно показывай предмет обсуждения (телефон с кружочком, ноутбук), не уводя камеру в ключевой момент.
-- В игровых видео (CS:GO) размещай геймплей снизу, а веб-камеры участников — по бокам.
-- Категорически запрещено использовать серый фон, рамки и применять зум вместе с серым фоном.
-- Выбирай сюжетные и динамичные моменты: жизненные истории, физические фейлы, стрижки налысо, абсурдные пари и громкие эмоции.
-- Отклоняй пассивные и скучные моменты без сюжета (например, где стример просто засыпает).
-[11:10:52] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[11:14:35] ⏸ пауза — жду «▶️ Продолжить»
-[11:19:35] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[13:51:04]    просмотры: не открылось (DownloadError)
+[13:58:05] ⏸ пауза — жду «▶️ Продолжить»
+[14:18:10] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[11:19:37]    просмотры: не открылось (DownloadError)
+[14:21:12]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[11:19:38]    просмотры: не открылось (DownloadError)
+[14:21:13]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[11:19:39]    просмотры: не открылось (DownloadError)
-[11:34:42] ⏸ пауза — жду «▶️ Продолжить»
-[11:41:41] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[14:21:14]    просмотры: не открылось (DownloadError)
+[14:26:33] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[14:30:13] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[14:32:15] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[14:38:16] ⏸ пауза — жду «▶️ Продолжить»
+[14:47:42] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[14:48:50] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[11:49:50]    просмотры: не открылось (DownloadError)
+[14:51:21]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[11:49:51]    просмотры: не открылось (DownloadError)
+[14:51:22]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[11:49:52]    просмотры: не открылось (DownloadError)
-[11:54:53] ⏸ пауза — жду «▶️ Продолжить»
+[14:51:23]    просмотры: не открылось (DownloadError)
+[14:58:24] ⏸ пауза — жду «▶️ Продолжить»
+[15:03:20] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[15:03:35] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[15:03:55] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[15:18:30] ⏸ пауза — жду «▶️ Продолжить»
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[15:21:32]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[15:21:33]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
+[15:21:34]    просмотры: не открылось (DownloadError)
+[15:24:30] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[15:38:36] ⏸ пауза — жду «▶️ Продолжить»
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[15:51:41]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[15:51:42]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
+[15:51:43]    просмотры: не открылось (DownloadError)
+[15:58:44] ⏸ пауза — жду «▶️ Продолжить»
+[16:10:34] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[16:18:49] ⏸ пауза — жду «▶️ Продолжить»
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[16:21:51]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[16:21:52]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
+[16:21:53]    просмотры: не открылось (DownloadError)
+[16:38:55] ⏸ пауза — жду «▶️ Продолжить»
 
