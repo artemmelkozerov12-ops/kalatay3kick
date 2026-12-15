@@ -21708,9 +21708,9 @@
   },
   "93511444602636": {
    "title": "клип зрителей: ddd",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
@@ -43302,7 +43302,7 @@
   }
  ],
  "comp": {
-  "since": 320,
+  "since": 321,
   "day": "2026-12-13",
   "n": 0,
   "last_kind": "top3"
@@ -137059,7 +137059,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-15T07:16:19.729689+00:00",
+  "views_check": "2026-12-15T07:47:03.875364+00:00",
   "comp_day": "2026-12-15",
   "report_day": "2026-12-12",
   "owe_m1": 0,
