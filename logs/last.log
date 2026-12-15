@@ -1,100 +1,164 @@
-[11:55:45] режим: утренняя пачка в 07:00 (в очереди 0)
-[11:55:48] ⏸ пауза — жду «▶️ Продолжить»
-[11:59:09] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[12:04:32] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[12:08:13] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[12:11:54] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[12:15:51] ⏸ пауза — жду «▶️ Продолжить»
+i/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
+[19:54:08]    просмотры: не открылось (DownloadError)
+[20:08:10] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[12:19:54]    просмотры: не открылось (DownloadError)
+[20:24:18]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[12:19:55]    просмотры: не открылось (DownloadError)
+[20:24:21]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[12:19:56]    просмотры: не открылось (DownloadError)
-[12:30:43] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[12:35:58] ⏸ пауза — жду «▶️ Продолжить»
+[20:24:23]    просмотры: не открылось (DownloadError)
+[20:28:24] ⏸ пауза — жду «▶️ Продолжить»
+[20:48:30] ⏸ пауза — жду «▶️ Продолжить»
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[12:50:02]    просмотры: не открылось (DownloadError)
+[20:54:33]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[12:50:03]    просмотры: не открылось (DownloadError)
+[20:54:34]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[12:50:04]    просмотры: не открылось (DownloadError)
-[12:56:05] ⏸ пауза — жду «▶️ Продолжить»
-[13:16:10] ⏸ пауза — жду «▶️ Продолжить»
+[20:54:35]    просмотры: не открылось (DownloadError)
+[21:09:01] записи выжаты — беру клипы зрителей со старых стримов: 30
+[21:09:01] в работе: 30
+[21:09:01] 🎬 «клип зрителей: каріна інфа в макафон 3» (06.11, 0.0 ч) — уже сделано 0
+[21:09:01] 🔎 [1/1] 0:00:00–0:00:30 (28 просмотров у клипа)
+[21:09:20]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[21:09:20]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[21:10:35]    Gemini gemini-3.5-flash (ключ 1): HTTP 504 — повторю через 45 с
+[21:10:45]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[21:10:53]    (Gemini 105 с, без Whisper)
+[21:10:53]    → 2/10 [gemini-4-hydrogen] «» кадр=wide — Нет завязки, конфликта или смешной развязки: стример просто обсуждает донаты, передаёт наушники и уходит из ка
+[21:10:53]    запись разобрана: нарезок 0
+[21:10:57] 🎬 «клип зрителей: з днем народження віка» (05.11, 0.0 ч) — уже сделано 0
+[21:10:57] 🔎 [1/1] 0:00:00–0:01:03 (28 просмотров у клипа)
+[21:12:40]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[21:13:23]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[21:14:38]    Gemini gemini-3.5-flash (ключ 2): HTTP 504 — повторю через 45 с
+[21:15:53]    Gemini gemini-4-hydrogen (ключ 1): HTTP 504 — повторю через 45 с
+[21:16:10]    (Gemini 300 с, без Whisper)
+[21:16:10]    → 3/10 [gemini-4-hydrogen] «» кадр=wide — Вася долго и с запинками поздравляет сестру подписчика с днём рождения, ролик нудный и обрывается без яркой ра
+[21:16:11]    запись разобрана: нарезок 0
+[21:16:13] 🎬 «клип зрителей: лллллл» (04.11, 0.0 ч) — уже сделано 0
+[21:16:13] 🔎 [1/1] 0:00:00–0:00:30 (28 просмотров у клипа)
+[21:16:29]    Gemini gemini-3.8-flash (ключ 1): HTTP 429 — отдыхает 180 мин
+[21:17:43]    Gemini gemini-3.5-flash (ключ 1): HTTP 504 — повторю через 45 с
+[21:18:58]    Gemini gemini-3.5-flash (ключ 2): HTTP 504 — повторю через 45 с
+[21:19:13]    (Gemini 171 с, без Whisper)
+[21:19:13]    → 3/10 [gemini-4-hydrogen] «ВЫТЯНУЛ *СТРАННОЕ ЗАДАНИЕ*» кадр=faces — Ситуация с бумажкой обрывается на полуслове в конце куска до раскрытия сути задания, а начало ролика застаёт у
+[21:19:13]    запись разобрана: нарезок 0
+[21:19:16] 🎬 «клип зрителей: істерика» (28.10, 0.0 ч) — уже сделано 0
+[21:19:16] 🔎 [1/1] 0:00:00–0:01:19 (28 просмотров у клипа)
+[21:20:18]    (Gemini 42 с, без Whisper)
+[21:20:18]    → 8/10 [gemini-3.5-flash] «ВАМОС *ПОЧАВ ДУШИТИ* СОЛОВ'Я!» кадр=faces — Яскрава та динамічна історія від Колотая про те, як Вамос раптово напав на Соловʼя, а потім у нього почався пр
+[21:20:18]    🧺 в копилку подборок: +3 (всего 1315)
+[21:20:21]    1080p: сдвиг +0.00 с, точных слов 114
+[21:20:21]    📢 хук → самый громкий момент (8.6 с истории, +8 дБ к хуку Gemini)
+[21:22:38]    🎥 лицо в кадре 100%
+[21:22:42]    Gemini gemini-3.5-flash (ключ 1): HTTP 429 — отдыхает 180 мин
+[21:23:20]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 2 с; Аня, 19: ушёл на 3 с; Макс, 23: ушёл на 4 с; Олег, 35: ушёл на 2 с; Вика, 16: ушёл на 2 с; Серёга, 27: ушёл на 1 с
+[21:23:20]    👀 проверка зрителем: 2/10, понятно=False, завязка=True, развязка=False, концовка=False, кадр=True, суть=False, вкус=False | «Стример просто рассказывает историю про приступ у знакомого, без визуального ряд» — Видео состоит из нудного разговора без кульминации, а заголовок не соответствует содержани
+[21:23:20]    запись разобрана: нарезок 0
+[21:23:23] 🎬 «клип зрителей: н» (26.10, 0.0 ч) — уже сделано 0
+[21:23:23] 🔎 [1/1] 0:00:00–0:00:21 (29 просмотров у клипа)
+[21:23:28]    Gemini gemini-3.5-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[21:23:38]    (Gemini 14 с, без Whisper)
+[21:23:38]    → 2/10 [gemini-4-hydrogen] «» кадр=wide — Неясный телефонный разговор без чёткой завязки, шутки и развязки — кусок обрывается посреди диалога.
+[21:23:38]    запись разобрана: нарезок 0
+[21:23:40] 🎬 «клип зрителей: чи повернется Гамос ? » (11.10, 0.0 ч) — уже сделано 0
+[21:23:40] 🔎 [1/1] 0:00:00–0:00:30 (29 просмотров у клипа)
+[21:23:57]    (Gemini 17 с, без Whisper)
+[21:23:57]    → 3/10 [gemini-4-hydrogen] «ПОЧЕМУ *ГАМОС* НЕ НА СТРИМЕ» кадр=faces — Обычный спокойный разговор о том, почему не позвали Гамоса, без яркой эмоции, шутки и развязки (обрывается на 
+[21:23:58]    запись разобрана: нарезок 0
+[21:24:00] 🎬 «клип зрителей: при» (10.10, 0.0 ч) — уже сделано 0
+[21:24:00] 🔎 [1/1] 0:00:00–0:00:20 (29 просмотров у клипа)
+[21:24:13]    (Gemini 13 с, без Whisper)
+[21:24:13]    → 3/10 [gemini-4-hydrogen] «» кадр=wide — Нет завязки, на 4-й секунде падает камера и оставшиеся 16 секунд в кадре только потолок с розеткой — главного 
+[21:24:13]    запись разобрана: нарезок 0
+[21:24:15] 🎬 «клип зрителей: бобр блядо залишається» (07.10, 0.0 ч) — уже сделано 0
+[21:24:15] 🔎 [1/1] 0:00:00–0:00:41 (29 просмотров у клипа)
+[21:24:58]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[21:25:10]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[21:25:10]    Gemini gemini-3.7-flash (ключ 1): HTTP 429 — отдыхает 180 мин
+[21:26:24]    Gemini gemini-3.7-flash (ключ 2): HTTP 504 — повторю через 45 с
+[21:26:25]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[21:26:27]    Gemini gemini-3.5-flash-lite (ключ 2): HTTP 503 — повторю через 45 с
+[21:27:16]    (Gemini 181 с, без Whisper)
+[21:27:16]    → 3/10 [gemini-4-hydrogen] «» кадр=faces — Просто спокойный философский монолог Колотая о голосовании за Бобра и ответственности перед Богом без яркой эм
+[21:27:16]    запись разобрана: нарезок 0
+[21:27:19] 🎬 «клип зрителей: БОБР ДУДОМУ» (04.10, 0.0 ч) — уже сделано 0
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[13:20:12]    просмотры: не открылось (DownloadError)
+[21:27:21]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[13:20:13]    просмотры: не открылось (DownloadError)
+[21:27:23]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[13:20:14]    просмотры: не открылось (DownloadError)
-[13:31:49] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[13:36:16] ⏸ пауза — жду «▶️ Продолжить»
-[13:41:20] 📈 свой TikTok: обновил просмотры у 2 роликов — учусь на них
-[13:42:36]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
-[13:42:44]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[13:42:57] 🧠 вкус «owner» обновлён (37 👍 / 19 👎):
-- Текст в хуке обязан строго соответствовать видео: не упоминай предметы или события (Рево, IQ-тест, падение с кровати), которых нет в кадре.
-- Каждый ролик должен иметь понятную завязку без урезанного начала, логичное развитие и завершенный финал.
-- Плавно веди камеру за тем персонажем, кто активно говорит или производит действие, не теряя из вида Колотая.
-- Обязательно показывай предмет обсуждения (телефон с кружочком, ноутбук), не уводя камеру и не обрезая важный кадр.
-- В игровых роликах (CS:GO) снизу обязательно показывай геймплей, а веб-камеры участников размещай по бокам.
-- Категорически запрещено использовать серый фон, рамки и применять зум вместе с серым фоном.
-- Бери сюжетные и эмоциональные моменты: дикие истории с угаром, фейлы, стрижки налысо, розыгрыши, удушающие и абсурдные пари.
-- Отбраковывай скучные и пассивные видео без действия и сюжета (где стример засыпает или просто молча сидит).
-[13:50:37] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[13:51:02]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[13:51:03]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[13:51:04]    просмотры: не открылось (DownloadError)
-[13:58:05] ⏸ пауза — жду «▶️ Продолжить»
-[14:18:10] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[14:21:12]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[14:21:13]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:21:14]    просмотры: не открылось (DownloadError)
-[14:26:33] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[14:30:13] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[14:32:15] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[14:38:16] ⏸ пауза — жду «▶️ Продолжить»
-[14:47:42] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[14:48:50] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[14:51:21]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[14:51:22]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:51:23]    просмотры: не открылось (DownloadError)
-[14:58:24] ⏸ пауза — жду «▶️ Продолжить»
-[15:03:20] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[15:03:35] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[15:03:55] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[15:18:30] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[15:21:32]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[15:21:33]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:21:34]    просмотры: не открылось (DownloadError)
-[15:24:30] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[15:38:36] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[15:51:41]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[15:51:42]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:51:43]    просмотры: не открылось (DownloadError)
-[15:58:44] ⏸ пауза — жду «▶️ Продолжить»
-[16:10:34] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[16:18:49] ⏸ пауза — жду «▶️ Продолжить»
-ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[16:21:51]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[16:21:52]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[16:21:53]    просмотры: не открылось (DownloadError)
-[16:38:55] ⏸ пауза — жду «▶️ Продолжить»
+[21:27:25]    просмотры: не открылось (DownloadError)
+[21:27:25] 🔎 [1/1] 0:00:00–0:00:24 (29 просмотров у клипа)
+[21:27:50]    (Gemini 19 с, без Whisper)
+[21:27:50]    → 3/10 [gemini-4-hydrogen] «» кадр=follow — Бобер спокойно прощается со зрителями и передает привет пацанам, нет ни шутки, ни яркой эмоции, ни понятной бе
+[21:27:51]    запись разобрана: нарезок 0
+[21:27:53] 🎬 «клип зрителей: Wuueegsaisujehd» (29.09, 0.0 ч) — уже сделано 0
+[21:27:53] 🔎 [1/1] 0:00:00–0:00:35 (29 просмотров у клипа)
+[21:28:42]    (Gemini 40 с, без Whisper)
+[21:28:42]    → 7/10 [gemini-4-hydrogen] «ДРУГ ЛЯПНУВ *ЗАЙВЕ* В КС» кадр=faces — Завязка: друг во время игры в CS2 сказал запрещённую фразу «інваліда ріжу». Развязка: Колотай в панике пять ра
+[21:28:42]    🧺 в копилку подборок: +2 (всего 1317)
+[21:28:42]    запись разобрана: нарезок 0
+[21:28:45] 🎬 «клип зрителей: Завтра йдеш на побачення 1» (26.09, 0.0 ч) — уже сделано 0
+[21:28:45] 🔎 [1/1] 0:00:00–0:00:30 (29 просмотров у клипа)
+[21:30:16]    Gemini gemini-4-hydrogen: ReadTimeout — отдыхает 5 мин
+[21:30:17]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[21:30:18]    Gemini gemini-3.7-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[21:30:22]    (Gemini 88 с, без Whisper)
+[21:30:22]    → 3/10 [gemini-3.5-flash-lite] «» кадр=faces — Бессмысленный момент, где парни спорят и кричат 'ні' друг другу без внятной предыстории и развязки.
+[21:30:22]    запись разобрана: нарезок 0
+[21:30:26] 🎬 «клип зрителей: 123124» (21.09, 0.0 ч) — уже сделано 0
+[21:30:27] 🔎 [1/1] 0:00:00–0:00:44 (29 просмотров у клипа)
+[21:30:48]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[21:30:51]    (Gemini 15 с, без Whisper)
+[21:30:51]    → 8/10 [gemini-3.5-flash-lite] «ХОТЕЛ СУПЕР *ВЕЛИК НА АККУМУЛЯТОРЕ*» кадр=faces — Колотай и его компания обсуждают мечты о путешествиях, и парень выдает абсурдную мечту купить велик на акумуля
+[21:30:51]    🧺 в копилку подборок: +1 (всего 1318)
+[21:30:53]    1080p: сдвиг +0.00 с, точных слов 72
+[21:33:08]    🎥 лицо в кадре 97%
+[21:33:57]    🎞 стиль панчлайна: replay (+4.3 с)
+[21:34:26]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 2 с (убрать тихое начало и сразу поставить громкую реак); Аня, 19: ушёл на 3 с; Макс, 23: ушёл на 2 с; Олег, 35: ушёл на 4 с (добавить крупные субтитры, чтобы хоть слова были п); Вика, 16: ушёл на 2 с (сделать нормальный сплит-экран с крупными планами ); Серёга, 27: ушёл на 1 с (не брать этот кусок в нарезку — нет ни завязки за )
+[21:34:26]    👀 проверка зрителем: 2/10, понятно=False, завязка=True, развязка=False, концовка=False, кадр=False, суть=False, вкус=False | «Во время разговора компании за столом парень невнятно рассказывает, что мечтает » — Вялый невнятный разговор без шутки и смысла с ужасным кадрированием потолка и обрезанными 
+[21:34:26]    запись разобрана: нарезок 0
+[21:34:29] 🎬 «клип зрителей: задача с пиццей» (19.09, 0.0 ч) — уже сделано 0
+[21:34:29] 🔎 [1/1] 0:00:00–0:00:52 (29 просмотров у клипа)
+[21:34:57]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[21:35:06]    (Gemini 23 с, без Whisper)
+[21:35:06]    → 9/10 [gemini-3.5-flash-lite] «УНЮХАЛ КОРОБКУ *И СГОРЕЛ* СО СМЕХУ» кадр=wide — Колотай раздает задание парням унюхать коробку из-под пиццы, один из них шутливо нюхает и выдает дикую реакцию
+[21:35:06]    🧺 в копилку подборок: +1 (всего 1319)
+[21:35:11]    1080p: сдвиг +0.00 с, точных слов 44
+[21:35:11]    📢 хук → самый громкий момент (20.6 с истории, +5 дБ к хуку Gemini)
+[21:36:32]    🎥 лицо в кадре 100%
+[21:37:13]    🎞 стиль панчлайна: replay (+4.3 с)
+[21:37:41]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 3 с (Начать с кривляния и запаха на 13-й секунде); Аня, 19: ушёл на 5 с (Добавить субтитры и вырезать жевание с 2-й по 12-ю); Макс, 23: ушёл на 20 с (Вырезать дубль кадра на 19–22 с и закончить на сме); Олег, 35: ушёл на 6 с (Приблизить лица без мыльных полос и добавить субти); Вика, 16: ушёл на 4 с (Перекадрировать в крупный план без размытых рамок ); Серёга, 27: ушёл на 3 с (Начать с 12-й секунды, вырезать повтор 19–22 с и о)
+[21:37:41]    👀 проверка зрителем: 3/10, понятно=False, завязка=False, развязка=False, концовка=False, кадр=False, суть=False, вкус=False | «Стример во время еды просит друга понюхать бумажный пакет, тот с улыбкой говорит» — Скучная бытовуха с плохим кадрированием, дублем кадра на 19-й секунде и затянутым финалом 
+[21:37:41]    запись разобрана: нарезок 0
+[21:37:44] 🎬 «клип зрителей: блядо гамос» (13.09, 0.0 ч) — уже сделано 0
+[21:37:44] 🔎 [1/1] 0:00:00–0:00:33 (29 просмотров у клипа)
+[21:38:15]    (Gemini 22 с, без Whisper)
+[21:38:15]    → 1/10 [gemini-4-hydrogen] «РЕАКЦИЯ КОЛОТАЯ НА ТЕЛЕФОННЫЙ РАЗГОВОР» кадр=wide — Нет расшифровки речи и аудиодорожки в доступном виде: по одним кадрам невозможно услышать, что именно говорят 
+[21:38:15]    запись разобрана: нарезок 0
+[21:38:17] 🎬 «клип зрителей: вамосс» (10.09, 0.0 ч) — уже сделано 0
+[21:38:17] 🔎 [1/1] 0:00:00–0:00:50 (29 просмотров у клипа)
+[21:38:46]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[21:38:55]    (Gemini 24 с, без Whisper)
+[21:38:55]    → 3/10 [gemini-4-hydrogen] «» кадр=wide — Колотай смотрит стрим, где Вамос заходит в коридор под аплодисменты; нет завязки, истории, конфликта или смешн
+[21:38:55]    запись разобрана: нарезок 0
+[21:38:57] 🎬 «клип зрителей: ГАМОС ЗАХОДИТ ПОД ФЛЕШКУ» (07.09, 0.0 ч) — уже сделано 0
+[21:38:57] 🔎 [1/1] 0:00:00–0:00:37 (29 просмотров у клипа)
+[21:39:37]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[21:39:42]    (Gemini 37 с, без Whisper)
+[21:39:42]    → 9/10 [gemini-3.5-flash-lite] «КОГДА ТИММЕЙТЫ *ПОЛНЫЕ ДУРАКИ* НА СТРИМЕ» кадр=faces — Колотай жестко сгорает на тиммейта во время катки в CS, психует, срывается с места и уходит из кадра, вызывая 
+[21:39:42]    🧺 в копилку подборок: +1 (всего 1320)
+[21:39:44]    1080p: сдвиг +0.00 с, точных слов 34
+[21:39:49]    🎮 «вебка + игра»: вебка [12, 12, 738, 404], игра [0, 0, 1918, 646], вебок: 2
+[21:42:09]    🎞 стиль панчлайна: replay (+4.3 с)
+[21:42:17]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[21:42:19]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[21:42:21]    🧑‍🤝‍🧑 комиссия (6/6 досмотрели): Даня, 14: досмотрел 👍 ↗; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍; Олег, 35: досмотрел; Вика, 16: досмотрел 👍 ↗; Серёга, 27: досмотрел 👍 ↗
+[21:42:21]    👀 проверка зрителем: 9/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Стример эмоционально и с матами сгорает в CS из-за тимейтов, психует и убегает.» — нет
+[21:43:21]    0907_0_tiktok.mp4: видео 24.6 с + баннер 4.8 с с 14.7 по 19.5 с → итог 29.4 с
+[21:43:22]    0907_0_youtube.mp4: видео 24.6 с + баннер 4.8 с с 14.7 по 19.5 с → итог 29.4 с
+[21:43:31]    📥 в очередь (1 шт.)
+[21:43:31]    ✅ отправлено: «КОГДА ТИММЕЙТЫ *ПОЛНЫЕ ДУРАКИ* НА СТРИМЕ» 
+[21:43:32]    запись разобрана: нарезок 1
 
