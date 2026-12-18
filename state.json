@@ -22586,6 +22586,22 @@
     }
    ],
    "retry1": true
+  },
+  "276855806904173": {
+   "title": "клип зрителей: bobr2",
+   "next": 1,
+   "sent": 0,
+   "done": true,
+   "cands": [
+    {
+     "a": 0.0,
+     "b": 180.0,
+     "peak": 90.0,
+     "score": 29.0,
+     "source": "клип зрителей",
+     "signal": "29 просмотров у клипа"
+    }
+   ]
   }
  },
  "used": [
@@ -108537,7 +108553,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-18T21:14:29.368259+00:00",
+  "views_check": "2026-12-18T21:45:26.544098+00:00",
   "comp_day": "2026-12-18",
   "report_day": "2026-12-12",
   "owe_m1": 0,
