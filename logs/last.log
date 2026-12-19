@@ -1,81 +1,85 @@
-[08:38:14] режим: утренняя пачка в 07:00 (в очереди 0)
-[08:38:33] все записи и клипы разобраны — жду новый стрим
+[13:27:10] режим: утренняя пачка в 07:00 (в очереди 0)
+[13:27:31] записи выжаты — беру клипы зрителей со старых стримов: 1
+[13:27:31] в работе: 1
+[13:27:31] 🎬 «клип зрителей: гамос накачався» (09.09, 0.0 ч) — уже сделано 0
+[13:27:31] 🔎 [1/1] 0:00:00–0:01:00 (29 просмотров у клипа)
+[13:29:06]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[13:30:15]    (Gemini 157 с, без Whisper)
+[13:30:15]    → 3/10 [gemini-3.8-flash] «» кадр=wide — Звичайна побутова гра в PUBG без яскравого конфлікту, розв'язки чи вибухового гумору (показали фото на телефон
+[13:30:15]    запись разобрана: нарезок 0
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[08:57:36]    просмотры: не открылось (DownloadError)
+[13:33:25]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[08:57:37]    просмотры: не открылось (DownloadError)
+[13:33:26]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[08:57:38]    просмотры: не открылось (DownloadError)
-[08:58:58] все записи и клипы разобраны — жду новый стрим
-[09:19:24] все записи и клипы разобраны — жду новый стрим
+[13:33:27]    просмотры: не открылось (DownloadError)
+[13:50:45] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[09:28:27]    просмотры: не открылось (DownloadError)
+[14:03:53]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[09:28:27]    просмотры: не открылось (DownloadError)
+[14:03:54]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[09:28:29]    просмотры: не открылось (DownloadError)
-[09:39:50] все записи и клипы разобраны — жду новый стрим
+[14:03:55]    просмотры: не открылось (DownloadError)
+[14:11:12] все записи и клипы разобраны — жду новый стрим
+[14:31:34] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[09:58:54]    просмотры: не открылось (DownloadError)
+[14:34:35]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[09:58:56]    просмотры: не открылось (DownloadError)
+[14:34:37]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[09:58:56]    просмотры: не открылось (DownloadError)
-[10:00:17] все записи и клипы разобраны — жду новый стрим
-[10:20:40] все записи и клипы разобраны — жду новый стрим
+[14:34:37]    просмотры: не открылось (DownloadError)
+[14:51:56] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[10:29:43]    просмотры: не открылось (DownloadError)
+[15:05:02]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[10:29:44]    просмотры: не открылось (DownloadError)
+[15:05:03]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[10:29:44]    просмотры: не открылось (DownloadError)
-[10:41:05] все записи и клипы разобраны — жду новый стрим
+[15:05:04]    просмотры: не открылось (DownloadError)
+[15:12:22] все записи и клипы разобраны — жду новый стрим
+[15:32:44] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[11:00:12]    просмотры: не открылось (DownloadError)
+[15:35:46]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[11:00:13]    просмотры: не открылось (DownloadError)
+[15:35:47]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[11:00:14]    просмотры: не открылось (DownloadError)
-[11:01:34] все записи и клипы разобраны — жду новый стрим
-[11:21:58] все записи и клипы разобраны — жду новый стрим
+[15:35:49]    просмотры: не открылось (DownloadError)
+[15:53:08] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[11:31:01]    просмотры: не открылось (DownloadError)
+[16:06:14]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[11:31:02]    просмотры: не открылось (DownloadError)
+[16:06:15]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[11:31:02]    просмотры: не открылось (DownloadError)
-[11:42:24] все записи и клипы разобраны — жду новый стрим
+[16:06:16]    просмотры: не открылось (DownloadError)
+[16:13:36] все записи и клипы разобраны — жду новый стрим
+[16:33:59] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[12:01:29]    просмотры: не открылось (DownloadError)
+[16:37:00]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[12:01:30]    просмотры: не открылось (DownloadError)
+[16:37:01]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[12:01:31]    просмотры: не открылось (DownloadError)
-[12:02:50] все записи и клипы разобраны — жду новый стрим
-[12:23:13] все записи и клипы разобраны — жду новый стрим
+[16:37:02]    просмотры: не открылось (DownloadError)
+[16:54:21] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[12:32:15]    просмотры: не открылось (DownloadError)
+[17:07:28]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[12:32:16]    просмотры: не открылось (DownloadError)
+[17:07:29]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[12:32:17]    просмотры: не открылось (DownloadError)
-[12:43:40] записи выжаты — беру клипы зрителей со старых стримов: 1
-[12:43:40] в работе: 1
-[12:43:40] 🎬 «клип зрителей: гамос накачався» (09.09, 0.0 ч) — уже сделано 0
-[12:43:40] 🔎 [1/1] 0:00:00–0:01:00 (29 просмотров у клипа)
-[12:44:08]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[12:44:12]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[12:45:19]    (Gemini 83 с, без Whisper)
-[12:45:19]    → 3/10 [gemini-3.5-flash] «» кадр=wide — Обыденный разговор и просмотр фото в телефоне без яркой шутки или конфликта, переходящий в спокойный геймплей 
-[12:45:19]    🧺 в копилку подборок: +1 (всего 1352)
-[12:45:19]    запись разобрана: нарезок 0
+[17:07:30]    просмотры: не открылось (DownloadError)
+[17:14:48] все записи и клипы разобраны — жду новый стрим
+[17:35:09] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
-[13:02:24]    просмотры: не открылось (DownloadError)
+[17:38:12]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[13:02:25]    просмотры: не открылось (DownloadError)
+[17:38:13]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[13:02:27]    просмотры: не открылось (DownloadError)
-[13:05:47] все записи и клипы разобраны — жду новый стрим
-[13:13:17] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[13:26:12] все записи и клипы разобраны — жду новый стрим
+[17:38:14]    просмотры: не открылось (DownloadError)
+[17:45:10] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[17:55:33] все записи и клипы разобраны — жду новый стрим
+ERROR: [TikTok] 7716084883763858709: Your IP address is blocked from accessing this post
+[18:08:39]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[18:08:40]    просмотры: не открылось (DownloadError)
+ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
+[18:08:41]    просмотры: не открылось (DownloadError)
+[18:15:59] все записи и клипы разобраны — жду новый стрим
 
