@@ -1,146 +1,127 @@
-ана: нарезок 0
-[04:10:39] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[08:43:54] режим: утренняя пачка в 07:00 (в очереди 0)
+[08:44:20] записи выжаты — беру клипы зрителей со старых стримов: 1
+[08:44:20] в работе: 1
+[08:44:20] 🎬 «клип зрителей: Калатай про возвращение Вамоса с проекта» (04.10, 0.0 ч) — уже сделано 0
+[08:44:20] 🔎 [1/1] 0:00:00–0:01:50 (29 просмотров у клипа)
+[08:45:00]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:45:07]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:45:22]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:45:23]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:45:25]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[08:46:30]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[08:46:31]    Gemini gemini-3.7-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:46:35]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:46:35]    Gemini gemini-flash-lite-latest (ключ 1): HTTP 404 — отдыхает 360 мин
+[08:46:35]    Gemini gemini-flash-lite-latest (ключ 2): HTTP 404 — отдыхает 360 мин
+[08:46:39]    (Gemini 121 с, без Whisper)
+[08:46:39]    → 8/10 [gemini-3.5-flash-lite] «КОГДА ТИММЕЙТ *ОТКАЗЫВАЕТСЯ* ВЫХОДИТЬ ИЗ МАШИНЫ» кадр=follow — Колотай рассказывает смешную байку о том, как пьяный парень не хотел выходить из машины и пререкался с ним, по
+[08:46:43]    1080p: сдвиг +0.00 с, точных слов 99
+[08:48:06]    🎥 лицо в кадре 100%
+[08:48:14]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:48:19]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:48:20]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:48:21]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:49:05]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[08:49:06]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[08:49:09]    Gemini gemini-3.7-flash (ключ 1): HTTP 503 — повторю через 45 с
+[08:49:14]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
+[08:49:16]    🧑‍🤝‍🧑 комиссия (6/6 досмотрели): Даня, 14: досмотрел 👍 ↗; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍; Олег, 35: досмотрел; Вика, 16: досмотрел 👍 ↗; Серёга, 27: досмотрел 👍 ↗
+[08:49:16]    👀 проверка зрителем: 10/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Стример изображает упрямого тиммейта, который отказывается выходить из машины в » — нет
+[08:50:21]    1004_0_youtube.mp4: видео 30.7 с + баннер 4.8 с с 17.8 по 22.6 с → итог 35.5 с
+[08:50:21]    1004_0_tiktok.mp4: видео 30.7 с + баннер 4.8 с с 17.8 по 22.6 с → итог 35.5 с
+[08:50:27]    ✅ отправлено: «КОГДА ТИММЕЙТ *ОТКАЗЫВАЕТСЯ* ВЫХОДИТЬ ИЗ МАШИНЫ» 
+[08:50:27]    запись разобрана: нарезок 1
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[04:18:45]    просмотры: не открылось (DownloadError)
+[09:00:36]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[04:18:46]    просмотры: не открылось (DownloadError)
-[04:26:00] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[04:26:05] все записи и клипы разобраны — жду новый стрим
-[04:39:46] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[04:40:02] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[04:46:30] записи выжаты — беру клипы зрителей со старых стримов: 1
-[04:46:30] в работе: 1
-[04:46:30] 🎬 «клип зрителей: трусы» (14.09, 0.0 ч) — уже сделано 0
-[04:46:30] 🔎 [1/1] 0:00:00–0:00:41 (30 просмотров у клипа)
-[04:46:49]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[04:46:49]    Gemini gemini-3.8-flash (ключ 2): HTTP 429 — отдыхает 180 мин
-[04:47:08]    (Gemini 31 с, без Whisper)
-[04:47:08]    → 8/10 [gemini-3.5-flash] «ПОРВАВ НА СОБІ *ОДЯГ НА СТРИМІ*» кадр=wide — Яркий абсурдный поступок: стример психанул из-за неудобной одежды, порвал её прямо на себе на стриме, а затем 
-[04:47:11]    1080p: сдвиг +0.00 с, точных слов 59
-[04:47:11]    📢 хук → самый громкий момент (27.8 с истории, +12 дБ к хуку Gemini)
-[04:48:26]    🎥 лицо в кадре 100%
-[04:48:31]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[04:48:32]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[04:48:50]    🧑‍🤝‍🧑 комиссия (5/6 досмотрели): Даня, 14: досмотрел 👍 ↗; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍; Олег, 35: досмотрел 👍; Вика, 16: досмотрел 👍 (Убрать дублирующий хук из самого начала); Серёга, 27: ушёл на 10 с (Вырезать паузу с тряпкой на 8-й секунде и сразу ве)
-[04:48:50]    👀 проверка зрителем: 8/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Товарищи на стриме тянут за кофту парня и полностью разрывают её прямо на нём по» — нет
-[04:49:49]    0914_0_youtube.mp4: видео 31.1 с + баннер 4.8 с с 17.9 по 22.8 с → итог 35.9 с
-[04:49:49]    0914_0_tiktok.mp4: видео 31.1 с + баннер 4.8 с с 17.9 по 22.8 с → итог 35.9 с
-[04:49:52]    📥 в очередь (1 шт.)
-[04:49:52]    ✅ отправлено: «ПОРВАВ НА СОБІ *ОДЯГ НА СТРИМІ*» 
-[04:49:52]    запись разобрана: нарезок 1
+[09:00:37]    просмотры: не открылось (DownloadError)
+[09:11:02] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[04:50:57]    просмотры: не открылось (DownloadError)
+[09:31:09]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[04:50:58]    просмотры: не открылось (DownloadError)
-[05:00:00] ☀️ отправляю пачку (катюша): 1 роликов
-[05:10:33] все записи и клипы разобраны — жду новый стрим
+[09:31:10]    просмотры: не открылось (DownloadError)
+[09:31:32] записи выжаты — беру клипы зрителей со старых стримов: 1
+[09:31:32] в работе: 1
+[09:31:32] 🎬 «клип зрителей: гамос» (09.09, 0.0 ч) — уже сделано 0
+[09:31:32] 🔎 [1/1] 0:00:00–0:00:23 (29 просмотров у клипа)
+[09:32:53]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[09:32:55]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:33:15]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:33:16]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:33:58]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[09:35:13]    Gemini gemini-4-hydrogen (ключ 2): HTTP 504 — повторю через 45 с
+[09:36:27]    Gemini gemini-3.7-flash (ключ 1): HTTP 504 — повторю через 45 с
+[09:37:40]    Gemini gemini-3.7-flash (ключ 2): HTTP 504 — повторю через 45 с
+[09:37:43]    (Gemini 368 с, без Whisper)
+[09:37:43]    → 9/10 [gemini-3.5-flash-lite] «КОЛОТАЙ СГОРАЕТ И *ВЫГОНЯЕТ* ГАМОСА» кадр=faces — Колотай жестко сгорает, вскакивает с криком и доказывает, что Гамос останется дома, яркая вспашка эмоций с пон
+[09:37:43]    🧺 в копилку подборок: +1 (всего 1358)
+[09:37:49]    1080p: сдвиг +0.00 с, точных слов 32
+[09:39:17]    🎥 лицо в кадре 96%
+[09:39:49]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:39:59]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:40:00]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:40:08]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:40:16]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[09:40:42]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[09:40:45]    Gemini gemini-3.7-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:40:53]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:40:55]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[09:40:56]    Gemini gemini-3.5-flash-lite (ключ 2): HTTP 503 — повторю через 45 с
+[09:41:08]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:41:12]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:41:13]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[09:41:14]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:41:21]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[09:41:39]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[09:42:53]    Gemini gemini-3.7-flash (ключ 1): HTTP 504 — повторю через 45 с
+[09:43:02]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
+[09:43:05]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[09:43:07]    🧑‍🤝‍🧑 комиссия (5/6 досмотрели): Даня, 14: досмотрел 👍 ↗; Аня, 19: досмотрел 👍 ↗; Макс, 23: досмотрел 👍 ↗; Олег, 35: ушёл на 5 с; Вика, 16: досмотрел 👍; Серёга, 27: досмотрел 👍 ↗
+[09:43:07]    👀 проверка зрителем: 9/10, понятно=True, завязка=True, развязка=True, концовка=True, кадр=True, суть=True, вкус=True | «Колотай жестко сгорает на стриме и пытается выгнать Гамоса из комнаты.» — нет
+[09:44:03]    0909_0_tiktok.mp4: видео 24.4 с + баннер 4.8 с с 14.6 по 19.4 с → итог 29.2 с
+[09:44:03]    0909_0_youtube.mp4: видео 24.4 с + баннер 4.8 с с 14.6 по 19.4 с → итог 29.2 с
+[09:44:08]    ✅ отправлено: «КОЛОТАЙ СГОРАЕТ И *ВЫГОНЯЕТ* ГАМОСА» 
+[09:44:08]    запись разобрана: нарезок 1
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[05:21:37]    просмотры: не открылось (DownloadError)
+[10:01:18]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[05:21:38]    просмотры: не открылось (DownloadError)
-[05:28:58] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[05:30:59] все записи и клипы разобраны — жду новый стрим
-[05:51:23] записи выжаты — беру клипы зрителей со старых стримов: 1
-[05:51:23] в работе: 1
-[05:51:23] 🎬 «клип зрителей: Калатай про возвращение Вамоса с проекта» (04.10, 0.0 ч) — уже сделано 0
-[05:51:23] 🔎 [1/1] 0:00:00–0:01:50 (29 просмотров у клипа)
-[05:52:33]    (Gemini 52 с, без Whisper)
-[05:52:33]    → 8/10 [gemini-3.8-flash] «ВАМОС ХОТІВ *ВТЕКТИ* ВІД ОЛЕГА» кадр=follow — Зав'язка: Вамос хотів втекти і не йти до Олега, але Олег підстеріг його під гаражами. Розв'язка: Вамос відчиня
-[05:52:33]    🧺 в копилку подборок: +3 (всего 1357)
-[05:52:35]    1080p: сдвиг +0.00 с, точных слов 92
-[05:53:43]    🎥 лицо в кадре 100%
-[05:54:19]    🎞 стиль панчлайна: replay (+4.3 с)
-[05:55:12]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 2.0 с (Добавить динамичный геймплей или нарезку криков); Аня, 19: ушёл на 5.0 с (Добавить крупные цветные субтитры); Макс, 23: ушёл на 14.0 с (Убрать дублирование куска на 13-16 секундах); Олег, 35: ушёл на 8.0 с (Показать видео самого инцидента, а не пересказ); Вика, 16: ушёл на 13.0 с (Вырезать дубль на 14с и домонтировать концовку); Серёга, 27: ушёл на 13.0 с (Убрать технический дубль на 13-17с и дать развязку)
-[05:55:12]    👀 проверка зрителем: 2/10, понятно=False, завязка=True, развязка=False, концовка=False, кадр=True, суть=False, вкус=False | «Стример рассказывает историю, как Вамос закрылся в машине и боялся выйти, но ист» — Грубый технический брак монтажа (повтор фрагмента на 13–17 с) и обрыв ролика на полуслове 
-[05:55:12]    запись разобрана: нарезок 0
+[10:01:19]    просмотры: не открылось (DownloadError)
+[10:04:43] все записи и клипы разобраны — жду новый стрим
+[10:25:13] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[05:56:16]    просмотры: не открылось (DownloadError)
+[10:32:16]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[05:56:16]    просмотры: не открылось (DownloadError)
-[06:02:01] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:15:37] все записи и клипы разобраны — жду новый стрим
-[06:21:38] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:21:53] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[10:32:17]    просмотры: не открылось (DownloadError)
+[10:45:43] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[06:26:42]    просмотры: не открылось (DownloadError)
+[11:02:49]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[06:26:43]    просмотры: не открылось (DownloadError)
-[06:30:34] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:36:04] все записи и клипы разобраны — жду новый стрим
-[06:41:49] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:43:48] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:46:09] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:47:16] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[06:56:29] все записи и клипы разобраны — жду новый стрим
+[11:02:50]    просмотры: не открылось (DownloadError)
+[11:06:13] все записи и клипы разобраны — жду новый стрим
+[11:06:45] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[11:10:24] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[11:26:43] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[06:57:30]    просмотры: не открылось (DownloadError)
+[11:33:47]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[06:57:31]    просмотры: не открылось (DownloadError)
-ERROR: [tiktok:user] spengh3: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
-[07:00:32]    конкуренты: @spengh3 не открылся (DownloadError)
-ERROR: [tiktok:user] vur1zano: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
-[07:00:33]    конкуренты: @vur1zano не открылся (DownloadError)
-
-[download]   0.0% of    4.10MiB at  Unknown B/s ETA Unknown
-[download]   0.1% of    4.10MiB at    2.28MiB/s ETA 00:01  
-[download]   0.2% of    4.10MiB at    4.49MiB/s ETA 00:00
-[download]   0.4% of    4.10MiB at  129.93KiB/s ETA 00:32
-[download]   0.7% of    4.10MiB at  133.72KiB/s ETA 00:31
-[download]   1.5% of    4.10MiB at  269.83KiB/s ETA 00:15
-[download]   3.0% of    4.10MiB at  364.34KiB/s ETA 00:11
-[download]   6.1% of    4.10MiB at  547.60KiB/s ETA 00:07
-[download]  12.2% of    4.10MiB at  876.81KiB/s ETA 00:04
-[download]  24.3% of    4.10MiB at    1.43MiB/s ETA 00:02
-[download]  48.7% of    4.10MiB at    2.45MiB/s ETA 00:00
-[download]  97.4% of    4.10MiB at    4.28MiB/s ETA 00:00
-[download] 100.0% of    4.10MiB at    4.39MiB/s ETA 00:00
-[download] 100% of    4.10MiB in 00:00:01 at 3.01MiB/s   
-                                                      
-[07:01:57]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
-[07:01:58]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[07:01:58]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
-[07:02:06]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
-[07:03:00]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
-[07:03:01]    Gemini gemini-3.7-flash (ключ 1): HTTP 429 — отдыхает 180 мин
-[07:03:01]    Gemini gemini-3.7-flash (ключ 2): HTTP 429 — отдыхает 180 мин
-[07:03:02]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
-[07:03:04]    конкурент @jankemomentscut: 61200 просм. — 🎓 <b>Разобрал пример</b> (15 в базе)
-[07:04:19]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
-[07:04:52] 🧠 вкус «owner» обновлён (38 👍 / 19 👎):
-- Брать только законченные истории с понятной завязкой, кульминацией и развязкой без обрывов и уехавшего начала.
-- Хук обязан на 100% совпадать с видео: запрещено упоминать предметы и действия (Рево, тест IQ, падение), которых нет в ролике.
-- Категорически запрещены серый фон, серые рамки и зумирование кадра вместе с серой рамкой.
-- Всегда полностью показывать в кадре ключевые объекты и действия (ноутбук, кружочек на телефоне), при необходимости делая видео во весь экран.
-- Держи фокус и следи за лицом человека, передающего основные эмоции и движение, избегая хаотичной тряски камеры.
-- Для геймплея CS:GO снизу показывать игру, а уменьшенные веб-камеры выносить наверх по краям.
-- Приоритет вирусным моментам с визуальным юмором: стрижкам в эфире, абсурдным пари, физическим перформансам и резкой смене эмоций.
-- Исключать скучные и пассивные сюжеты без действия (например, где стример просто спит).
-[07:06:00] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:06:17] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:06:33] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:06:48] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:07:55] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:09:04] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:13:39] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:17:16] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:21:18] все записи и клипы разобраны — жду новый стрим
-[07:22:35] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[07:25:24] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[11:33:48]    просмотры: не открылось (DownloadError)
+[11:47:14] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[07:28:20]    просмотры: не открылось (DownloadError)
+[12:04:19]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[07:28:21]    просмотры: не открылось (DownloadError)
-[07:41:41] все записи и клипы разобраны — жду новый стрим
+[12:04:21]    просмотры: не открылось (DownloadError)
+[12:07:45] все записи и клипы разобраны — жду новый стрим
+[12:28:12] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[07:58:46]    просмотры: не открылось (DownloadError)
+[12:35:15]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[07:58:46]    просмотры: не открылось (DownloadError)
-[08:02:08] все записи и клипы разобраны — жду новый стрим
-[08:11:09] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[08:22:34] все записи и клипы разобраны — жду новый стрим
+[12:35:16]    просмотры: не открылось (DownloadError)
+[12:48:39] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[08:29:38]    просмотры: не открылось (DownloadError)
+[13:05:45]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[08:29:40]    просмотры: не открылось (DownloadError)
-[08:43:02] все записи и клипы разобраны — жду новый стрим
+[13:05:47]    просмотры: не открылось (DownloadError)
+[13:07:27] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[13:09:12] все записи и клипы разобраны — жду новый стрим
+[13:29:43] все записи и клипы разобраны — жду новый стрим
 
