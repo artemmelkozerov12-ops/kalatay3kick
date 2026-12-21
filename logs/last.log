@@ -1,57 +1,70 @@
-[13:30:36] режим: утренняя пачка в 07:00 (в очереди 0)
-[13:30:56] все записи и клипы разобраны — жду новый стрим
+[18:17:28] режим: утренняя пачка в 07:00 (в очереди 0)
+[18:17:43] все записи и клипы разобраны — жду новый стрим
+[18:38:02] записи выжаты — беру клипы зрителей со старых стримов: 1
+[18:38:02] в работе: 1
+[18:38:02] 🎬 «клип зрителей: ахахаахх» (08.10, 0.0 ч) — уже сделано 0
+[18:38:02] 🔎 [1/1] 0:00:00–0:00:30 (29 просмотров у клипа)
+[18:39:02]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[18:40:15]    Gemini gemini-3.8-flash (ключ 2): HTTP 504 — повторю через 45 с
+[18:40:17]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[18:40:18]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[18:40:20]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[18:40:22]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[18:40:22]    Gemini gemini-3.7-flash (ключ 1): HTTP 429 — отдыхает 180 мин
+[18:40:22]    Gemini gemini-3.7-flash (ключ 2): HTTP 429 — отдыхает 180 мин
+[18:40:22]    Gemini gemini-flash-lite-latest (ключ 1): HTTP 404 — отдыхает 360 мин
+[18:40:22]    Gemini gemini-flash-lite-latest (ключ 2): HTTP 404 — отдыхает 360 мин
+[18:40:24]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[18:40:28]    (Gemini 139 с, без Whisper)
+[18:40:28]    → 9/10 [gemini-3.5-flash-lite] «КОЛОТАЙ *ЖЕСТКО СГОРЕЛ* И ПОСЛАЛ ВСЕХ» кадр=faces — Олег жестко сгорает и эмоционально наезжает из-за звонков отцу, яркая вспышка злости с сильной развязкой.
+[18:40:28]    🧺 в копилку подборок: +1 (всего 1359)
+[18:40:30]    1080p: сдвиг +0.00 с, точных слов 42
+[18:40:30]    ⏭ повтор: текст похож на «КОЛОТАЙ *ОРЕТ* НА ДРУГА ЗА СТРИМ»
+[18:40:30]    запись разобрана: нарезок 0
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[13:35:58]    просмотры: не открылось (DownloadError)
+[18:41:36]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[13:35:59]    просмотры: не открылось (DownloadError)
-[13:51:17] все записи и клипы разобраны — жду новый стрим
+[18:41:37]    просмотры: не открылось (DownloadError)
+[19:00:55] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[14:06:23]    просмотры: не открылось (DownloadError)
+[19:12:01]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:06:24]    просмотры: не открылось (DownloadError)
-[14:11:41] все записи и клипы разобраны — жду новый стрим
-[14:32:04] все записи и клипы разобраны — жду новый стрим
+[19:12:02]    просмотры: не открылось (DownloadError)
+[19:12:08] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[19:21:19] все записи и клипы разобраны — жду новый стрим
+[19:41:40] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[14:37:08]    просмотры: не открылось (DownloadError)
+[19:42:41]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:37:10]    просмотры: не открылось (DownloadError)
-[14:52:32] все записи и клипы разобраны — жду новый стрим
+[19:42:42]    просмотры: не открылось (DownloadError)
+[20:02:02] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[15:07:39]    просмотры: не открылось (DownloadError)
+[20:13:07]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:07:40]    просмотры: не открылось (DownloadError)
-[15:12:58] все записи и клипы разобраны — жду новый стрим
-[15:33:20] все записи и клипы разобраны — жду новый стрим
+[20:13:08]    просмотры: не открылось (DownloadError)
+[20:22:28] все записи и клипы разобраны — жду новый стрим
+[20:42:50] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[15:38:22]    просмотры: не открылось (DownloadError)
+[20:43:52]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:38:23]    просмотры: не открылось (DownloadError)
-[15:53:42] все записи и клипы разобраны — жду новый стрим
+[20:43:53]    просмотры: не открылось (DownloadError)
+[21:03:11] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[16:08:48]    просмотры: не открылось (DownloadError)
+[21:14:17]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[16:08:49]    просмотры: не открылось (DownloadError)
-[16:14:09] все записи и клипы разобраны — жду новый стрим
-[16:34:32] все записи и клипы разобраны — жду новый стрим
+[21:14:18]    просмотры: не открылось (DownloadError)
+[21:23:36] все записи и клипы разобраны — жду новый стрим
+[21:43:57] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[16:39:34]    просмотры: не открылось (DownloadError)
+[21:44:58]    просмотры: не открылось (DownloadError)
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[16:39:36]    просмотры: не открылось (DownloadError)
-[16:54:55] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[17:10:02]    просмотры: не открылось (DownloadError)
+[21:45:00]    просмотры: не открылось (DownloadError)
+[22:04:18] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[17:10:03]    просмотры: не открылось (DownloadError)
-[17:15:23] все записи и клипы разобраны — жду новый стрим
-[17:35:46] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[17:40:48]    просмотры: не открылось (DownloadError)
+[22:15:25]    просмотры: не открылось (DownloadError)
+[22:24:43] все записи и клипы разобраны — жду новый стрим
+[22:45:05] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[17:40:49]    просмотры: не открылось (DownloadError)
-[17:56:08] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7716675162917063937: Video not available, status code 10231; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
-[18:11:14]    просмотры: не открылось (DownloadError)
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[18:11:15]    просмотры: не открылось (DownloadError)
-[18:16:34] все записи и клипы разобраны — жду новый стрим
+[22:46:06]    просмотры: не открылось (DownloadError)
+[23:05:25] все записи и клипы разобраны — жду новый стрим
 
