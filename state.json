@@ -92512,13 +92512,13 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-21T01:45:31.473614+00:00",
+  "views_check": "2026-12-21T02:15:49.131748+00:00",
   "comp_day": "2026-12-20",
   "report_day": "2026-12-12",
   "owe_m1": 0,
   "menu_clean": true,
   "new5": true,
-  "own_check": "2026-12-20T23:12:08.810587+00:00",
+  "own_check": "2026-12-21T02:12:46.490896+00:00",
   "styles": [
    "punch",
    "replay",
@@ -94412,13 +94412,6 @@
      "likes": 9,
      "shares": 0,
      "comments": 0,
-     "at": "2026-12-20T14:09:48.041022+00:00"
-    },
-    {
-     "views": 532,
-     "likes": 9,
-     "shares": 0,
-     "comments": 0,
      "at": "2026-12-20T17:10:41.997960+00:00"
     },
     {
@@ -94434,6 +94427,13 @@
      "shares": 0,
      "comments": 0,
      "at": "2026-12-20T23:12:10.738597+00:00"
+    },
+    {
+     "views": 532,
+     "likes": 9,
+     "shares": 0,
+     "comments": 0,
+     "at": "2026-12-21T02:12:48.810790+00:00"
     }
    ]
   }
