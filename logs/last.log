@@ -1,95 +1,51 @@
-[13:33:55] режим: утренняя пачка в 07:00 (в очереди 0)
+[18:15:49] режим: утренняя пачка в 07:00 (в очереди 0)
+[18:16:10] записи выжаты — беру клипы зрителей со старых стримов: 2
+[18:16:10] в работе: 2
+[18:16:10] 🎬 «клип зрителей: смурфік» (22.09, 0.0 ч) — уже сделано 0
+[18:16:10] 🔎 [1/1] 0:00:00–0:02:56 (29 просмотров у клипа)
+[18:18:40]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[18:18:43]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[18:18:47]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[18:19:43]    (Gemini 176 с, без Whisper)
+[18:19:43]    → 7/10 [gemini-3.5-flash] «СУПЕРМЕН З *ДУРКИ* НА СТРИМІ» кадр=wide — Понятная комичная история: Олег доделывает маску другу, садится перед камерой и угорает с его вида ('Супермен 
+[18:19:43]    🧺 в копилку подборок: +1 (всего 1361)
+[18:19:43]    запись разобрана: нарезок 0
+[18:19:46] 🎬 «клип зрителей: Олег претворился бобром» (12.09, 0.0 ч) — уже сделано 0
+[18:19:46] 🔎 [1/1] 0:00:00–0:00:20 (29 просмотров у клипа)
+[18:20:06]    (Gemini 16 с, без Whisper)
+[18:20:06]    → 3/10 [gemini-3.8-flash] «ПАРОДИРУЕТ *БОБРА*» кадр=faces — Короткое бессмысленное кривляние голосом и пародия на друзей, нет сюжета и внятной развязки для TikTok
+[18:20:06]    🧺 в копилку подборок: +1 (всего 1362)
+[18:20:06]    запись разобрана: нарезок 0
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[13:34:01]    просмотры: не открылось (DownloadError)
-[13:34:18] записи выжаты — беру клипы зрителей со старых стримов: 1
-[13:34:18] в работе: 1
-[13:34:18] 🎬 «клип зрителей: прижок» (15.09, 0.1 ч) — уже сделано 0
-[13:34:18] 🔎 [1/1] 0:00:00–0:03:00 (29 просмотров у клипа)
-[13:36:13]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
-[13:36:19]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[13:36:39]    (Gemini 134 с, без Whisper)
-[13:36:39]    → 8/10 [gemini-3.5-flash] «ЗНІМАЛИ ТІКТОК І *РОЗНЕСЛИ КАМЕРУ*» кадр=wide — Яскравий комедійний фейл: хлопці готувалися зняти трендовий ТікТок з відліком, але епічно впали і знесли камер
-[13:36:39]    🧺 в копилку подборок: +1 (всего 1360)
-[13:36:43]    1080p: сдвиг +0.00 с, точных слов 35
-[13:38:00]    🎥 лицо в кадре только 10% — переделываю общим планом
-[13:39:20]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[13:39:26]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[13:39:28]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[13:39:29]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
-[13:39:30]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
-[13:39:35]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
-[13:39:39]    Gemini gemini-3.7-flash (ключ 1): HTTP 503 — повторю через 45 с
-[13:39:43]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
-[13:39:43]    Gemini gemini-flash-lite-latest (ключ 1): HTTP 404 — отдыхает 360 мин
-[13:39:43]    Gemini gemini-flash-lite-latest (ключ 2): HTTP 404 — отдыхает 360 мин
-[13:39:49]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 4 с; Аня, 19: ушёл на 4 с; Макс, 23: ушёл на 4 с; Олег, 35: ушёл на 4 с; Вика, 16: ушёл на 4 с; Серёга, 27: ушёл на 4 с (обрезать зависание)
-[13:39:49]    👀 проверка зрителем: 3/10, понятно=False, завязка=True, развязка=False, концовка=False, кадр=False, суть=False, вкус=False | «Стримеры кричат, камера падает в темноту и ничего не понятно.» — видео зависает и падает в темноту
-[13:39:49]    запись разобрана: нарезок 0
-[14:00:11] все записи и клипы разобраны — жду новый стрим
+[18:39:14]    просмотры: не открылось (DownloadError)
+[18:40:30] все записи и клипы разобраны — жду новый стрим
+[19:00:52] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:04:13]    просмотры: не открылось (DownloadError)
-[14:20:33] все записи и клипы разобраны — жду новый стрим
+[19:09:55]    просмотры: не открылось (DownloadError)
+[19:21:12] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[14:34:39]    просмотры: не открылось (DownloadError)
-[14:40:55] все записи и клипы разобраны — жду новый стрим
-[15:01:16] все записи и клипы разобраны — жду новый стрим
+[19:40:18]    просмотры: не открылось (DownloadError)
+[19:41:34] все записи и клипы разобраны — жду новый стрим
+[20:01:56] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:05:18]    просмотры: не открылось (DownloadError)
-[15:21:36] все записи и клипы разобраны — жду новый стрим
+[20:10:59]    просмотры: не открылось (DownloadError)
+[20:22:17] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[15:35:42]    просмотры: не открылось (DownloadError)
-[15:41:57] все записи и клипы разобраны — жду новый стрим
-[15:45:18] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
-[16:02:17] все записи и клипы разобраны — жду новый стрим
+[20:41:24]    просмотры: не открылось (DownloadError)
+[20:42:38] все записи и клипы разобраны — жду новый стрим
+[21:03:00] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[16:06:19]    просмотры: не открылось (DownloadError)
-[16:22:37] записи выжаты — беру клипы зрителей со старых стримов: 1
-[16:22:37] в работе: 1
-[16:22:37] 🎬 «клип зрителей: смурфік» (22.09, 0.0 ч) — уже сделано 0
-[16:22:37] 🔎 [1/1] 0:00:00–0:02:56 (29 просмотров у клипа)
-[16:23:32]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[16:24:46]    Gemini gemini-3.8-flash (ключ 2): HTTP 504 — повторю через 45 с
-[16:26:00]    Gemini gemini-3.5-flash (ключ 1): HTTP 504 — повторю через 45 с
-[16:26:03]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
-[16:26:05]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
-[16:26:07]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
-[16:27:02]    Gemini gemini-3.7-flash (ключ 1): HTTP 503 — повторю через 45 с
-[16:27:49]    Gemini gemini-3.7-flash (ключ 2): HTTP 503 — повторю через 45 с
-[16:27:55]    (Gemini 303 с, без Whisper)
-[16:27:55]    → 9/10 [gemini-3.5-flash-lite] «КОГДА ПОМОГ *ПОСЛЕ БУХАЧА*» кадр=wide — Стример надевает пакет со льдом на голову гостя в костюме, а тот сидит с синим лицом и абсолютно невозмутимым 
-[16:28:02]    Groq: язык «Norwegian Nynorsk» — беру локальный Whisper
-[16:28:02] Whisper: загружаю модель medium
-[16:28:08]    Whisper: язык «nn» — расшифровываю как ru
-[16:28:19]    1080p: сдвиг +0.00 с, точных слов 6
-[16:28:20]    📢 хук → самый громкий момент (5.0 с истории, +13 дБ к хуку Gemini)
-[16:29:56]    🎥 лицо в кадре 100%
-[16:30:08]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[16:30:09]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[16:30:11]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[16:30:58]    🧑‍🤝‍🧑 комиссия (0/6 досмотрели): Даня, 14: ушёл на 2 с; Аня, 19: ушёл на 3 с; Макс, 23: ушёл на 2 с; Олег, 35: ушёл на 1 с; Вика, 16: ушёл на 2 с; Серёга, 27: ушёл на 1 с (полностью браковать материал, тут нет сюжета)
-[16:30:58]    👀 проверка зрителем: 1/10, понятно=False, завязка=False, развязка=False, концовка=False, кадр=True, суть=False, вкус=False | «Парень надевает прозрачный пакет на голову другу в костюме под музыку, но никако» — Видео бессмысленное, действие затянуто, отсутствует юмор и кульминация.
-[16:30:58]    запись разобрана: нарезок 0
+[21:12:03]    просмотры: не открылось (DownloadError)
+[21:23:20] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[16:37:03]    просмотры: не открылось (DownloadError)
-[16:51:19] все записи и клипы разобраны — жду новый стрим
+[21:42:26]    просмотры: не открылось (DownloadError)
+[21:43:43] все записи и клипы разобраны — жду новый стрим
+[22:04:05] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[17:07:25]    просмотры: не открылось (DownloadError)
-[17:11:39] все записи и клипы разобраны — жду новый стрим
-[17:32:02] записи выжаты — беру клипы зрителей со старых стримов: 1
-[17:32:02] в работе: 1
-[17:32:02] 🎬 «клип зрителей: Олег претворился бобром» (12.09, 0.0 ч) — уже сделано 0
-[17:32:02] 🔎 [1/1] 0:00:00–0:00:20 (29 просмотров у клипа)
-[17:32:47]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
-[17:33:03]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
-[17:33:04]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
-[17:33:05]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
-[17:33:13]    (Gemini 70 с, без Whisper)
-[17:33:13]    → 3/10 [gemini-4-hydrogen] «» кадр=faces — Внутренняя шутка без контекста: стример пародирует Бобра и Эвелин, нет понятной завязки, конфликта и развязки.
-[17:33:14]    запись разобрана: нарезок 0
+[22:13:09]    просмотры: не открылось (DownloadError)
+[22:24:26] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[17:38:18]    просмотры: не открылось (DownloadError)
-[17:53:36] все записи и клипы разобраны — жду новый стрим
-ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[18:08:43]    просмотры: не открылось (DownloadError)
-[18:14:00] все записи и клипы разобраны — жду новый стрим
+[22:43:32]    просмотры: не открылось (DownloadError)
+[22:44:47] все записи и клипы разобраны — жду новый стрим
+[23:05:07] все записи и клипы разобраны — жду новый стрим
 
