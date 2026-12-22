@@ -1,40 +1,54 @@
-[03:53:54] режим: утренняя пачка в 07:00 (в очереди 0)
-[03:54:09] все записи и клипы разобраны — жду новый стрим
-[04:14:26] все записи и клипы разобраны — жду новый стрим
+[08:40:16] режим: утренняя пачка в 07:00 (в очереди 0)
+[08:40:33] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[04:22:30]    просмотры: не открылось (DownloadError)
-[04:34:46] все записи и клипы разобраны — жду новый стрим
+[08:57:37]    просмотры: не открылось (DownloadError)
+[09:00:53] все записи и клипы разобраны — жду новый стрим
+[09:21:13] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[04:52:54]    просмотры: не открылось (DownloadError)
-[04:55:09] все записи и клипы разобраны — жду новый стрим
-[05:00:11] ☀️ отправляю пачку (катюша): 0 роликов
-[05:15:32] все записи и клипы разобраны — жду новый стрим
+[09:28:15]    просмотры: не открылось (DownloadError)
+[09:41:32] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[05:23:36]    просмотры: не открылось (DownloadError)
-[05:35:52] все записи и клипы разобраны — жду новый стрим
+[09:58:38]    просмотры: не открылось (DownloadError)
+[10:01:54] все записи и клипы разобраны — жду новый стрим
+[10:22:14] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[05:53:59]    просмотры: не открылось (DownloadError)
-[05:56:13] все записи и клипы разобраны — жду новый стрим
-[06:16:32] все записи и клипы разобраны — жду новый стрим
+[10:29:16]    просмотры: не открылось (DownloadError)
+[10:42:34] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[06:24:35]    просмотры: не открылось (DownloadError)
-[06:36:52] все записи и клипы разобраны — жду новый стрим
+[10:59:39]    просмотры: не открылось (DownloadError)
+[11:00:58] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[11:02:55] все записи и клипы разобраны — жду новый стрим
+[11:11:20] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[11:23:19] записи выжаты — беру клипы зрителей со старых стримов: 1
+[11:23:19] в работе: 1
+[11:23:19] 🎬 «клип зрителей: прижок» (15.09, 0.1 ч) — уже сделано 0
+[11:23:19] 🔎 [1/1] 0:00:00–0:03:00 (29 просмотров у клипа)
+[11:25:30]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[11:26:45]    Gemini gemini-3.8-flash (ключ 2): HTTP 504 — повторю через 45 с
+[11:26:49]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[11:26:52]    Gemini gemini-3.5-flash (ключ 2): HTTP 503 — повторю через 45 с
+[11:27:26]    Gemini gemini-4-hydrogen (ключ 1): HTTP 503 — повторю через 45 с
+[11:28:10]    Gemini gemini-4-hydrogen (ключ 2): HTTP 503 — повторю через 45 с
+[11:29:24]    Gemini gemini-3.7-flash (ключ 1): HTTP 504 — повторю через 45 с
+[11:30:38]    Gemini gemini-3.7-flash (ключ 2): HTTP 504 — повторю через 45 с
+[11:30:38]    Gemini gemini-flash-lite-latest (ключ 1): HTTP 404 — отдыхает 360 мин
+[11:30:38]    Gemini gemini-flash-lite-latest (ключ 2): HTTP 404 — отдыхает 360 мин
+[11:30:41]    Gemini gemini-3.5-flash-lite (ключ 1): HTTP 503 — повторю через 45 с
+[11:30:44]    (Gemini 430 с, без Whisper)
+[11:30:44]    → 3/10 [gemini-3.5-flash-lite] «» кадр=wide — Затягнутий момент без чіткого сюжету та зрозумілої для масового глядача розв'язки, просто внутрішній бій та кр
+[11:30:44]    запись разобрана: нарезок 0
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[06:54:58]    просмотры: не открылось (DownloadError)
-[06:57:13] все записи и клипы разобраны — жду новый стрим
-ERROR: [tiktok:user] spengh3: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
-[07:00:16]    конкуренты: @spengh3 не открылся (DownloadError)
-ERROR: [tiktok:user] vur1zano: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
-[07:00:17]    конкуренты: @vur1zano не открылся (DownloadError)
-[07:17:39] все записи и клипы разобраны — жду новый стрим
+[11:31:48]    просмотры: не открылось (DownloadError)
+[11:51:05] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[07:25:44]    просмотры: не открылось (DownloadError)
-[07:38:02] все записи и клипы разобраны — жду новый стрим
+[12:02:11]    просмотры: не открылось (DownloadError)
+[12:11:28] все записи и клипы разобраны — жду новый стрим
+[12:31:48] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[07:56:08]    просмотры: не открылось (DownloadError)
-[07:58:24] все записи и клипы разобраны — жду новый стрим
-[08:18:46] все записи и клипы разобраны — жду новый стрим
+[12:32:49]    просмотры: не открылось (DownloadError)
+[12:52:08] все записи и клипы разобраны — жду новый стрим
 ERROR: [TikTok] 7717420712788544775: This post may not be comfortable for some audiences. Log in for access. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies
-[08:26:51]    просмотры: не открылось (DownloadError)
-[08:39:08] все записи и клипы разобраны — жду новый стрим
+[13:03:13]    просмотры: не открылось (DownloadError)
+[13:12:30] все записи и клипы разобраны — жду новый стрим
+[13:32:51] все записи и клипы разобраны — жду новый стрим
 
