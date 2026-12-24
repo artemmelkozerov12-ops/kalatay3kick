@@ -22873,9 +22873,9 @@
   },
   "143862560595543": {
    "title": "клип зрителей: cccccccccc",
-   "next": 0,
+   "next": 1,
    "sent": 0,
-   "done": false,
+   "done": true,
    "cands": [
     {
      "a": 0.0,
