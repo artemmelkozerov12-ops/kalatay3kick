@@ -22870,6 +22870,22 @@
     }
    ],
    "retry1": true
+  },
+  "143862560595543": {
+   "title": "клип зрителей: cccccccccc",
+   "next": 1,
+   "sent": 0,
+   "done": true,
+   "cands": [
+    {
+     "a": 0.0,
+     "b": 180.0,
+     "peak": 90.0,
+     "score": 29.0,
+     "source": "клип зрителей",
+     "signal": "29 просмотров у клипа"
+    }
+   ]
   }
  },
  "used": [
@@ -55681,7 +55697,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-24T11:11:05.042462+00:00",
+  "views_check": "2026-12-24T11:44:56.295453+00:00",
   "comp_day": "2026-12-24",
   "report_day": "2026-12-12",
   "owe_m1": 0,
