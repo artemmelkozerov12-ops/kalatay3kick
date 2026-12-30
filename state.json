@@ -47115,7 +47115,7 @@
   "taste_dirty": false,
   "taste_dirty_users": [],
   "drop_members_0312": true,
-  "views_check": "2026-12-30T13:33:19.320775+00:00",
+  "views_check": "2026-12-30T14:03:44.838282+00:00",
   "comp_day": "2026-12-30",
   "report_day": "2026-12-12",
   "owe_m1": 0,
@@ -48687,40 +48687,5 @@
    "comp": "mokievski"
   }
  ],
- "views": {
-  "p1796982509523": {
-   "url": "https://www.tiktok.com/@melkiy_cut/video/7716270763916954881",
-   "added": "2026-12-16T13:45:53.605104+00:00",
-   "checks": [
-    {
-     "views": 532,
-     "likes": 9,
-     "shares": 0,
-     "comments": 0,
-     "at": "2026-12-21T02:12:48.810790+00:00"
-    },
-    {
-     "views": 532,
-     "likes": 9,
-     "shares": 0,
-     "comments": 0,
-     "at": "2026-12-21T05:13:36.104433+00:00"
-    },
-    {
-     "views": 532,
-     "likes": 9,
-     "shares": 0,
-     "comments": 0,
-     "at": "2026-12-21T08:14:13.052256+00:00"
-    },
-    {
-     "views": 532,
-     "likes": 9,
-     "shares": 0,
-     "comments": 0,
-     "at": "2026-12-21T11:14:18.698196+00:00"
-    }
-   ]
-  }
- }
+ "views": {}
 }
