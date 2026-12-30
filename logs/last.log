@@ -1,18 +1,74 @@
-[00:54:17] режим: утренняя пачка в 07:00 (в очереди 0)
-[00:54:50] все записи и клипы разобраны — жду новый стрим
-[01:15:27] все записи и клипы разобраны — жду новый стрим
-[01:36:04] все записи и клипы разобраны — жду новый стрим
-[01:56:43] все записи и клипы разобраны — жду новый стрим
-[02:17:21] все записи и клипы разобраны — жду новый стрим
-[02:37:58] все записи и клипы разобраны — жду новый стрим
-[02:58:39] все записи и клипы разобраны — жду новый стрим
-[03:19:17] все записи и клипы разобраны — жду новый стрим
-[03:39:53] все записи и клипы разобраны — жду новый стрим
-[04:00:30] все записи и клипы разобраны — жду новый стрим
-[04:21:08] все записи и клипы разобраны — жду новый стрим
-[04:41:44] все записи и клипы разобраны — жду новый стрим
-[05:00:48] ☀️ отправляю пачку (катюша): 0 роликов
-[05:02:25] все записи и клипы разобраны — жду новый стрим
-[05:23:02] все записи и клипы разобраны — жду новый стрим
-[05:43:37] все записи и клипы разобраны — жду новый стрим
+[05:44:27] режим: утренняя пачка в 07:00 (в очереди 0)
+[05:45:02] все записи и клипы разобраны — жду новый стрим
+[06:05:38] все записи и клипы разобраны — жду новый стрим
+[06:06:26] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[06:26:13] все записи и клипы разобраны — жду новый стрим
+[06:46:50] все записи и клипы разобраны — жду новый стрим
+[07:00:47] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+ERROR: [tiktok:user] spengh3: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
+[07:00:52]    конкуренты: @spengh3 не открылся (DownloadError)
+ERROR: [tiktok:user] vur1zano: Unable to extract secondary user ID. If you are able to get the channel_id from a video posted by this user, try using "tiktokuser:channel_id" as the input URL (replacing `channel_id` with its actual value)
+[07:00:52]    конкуренты: @vur1zano не открылся (DownloadError)
+
+[download]   0.1% of    1.32MiB at  Unknown B/s ETA Unknown
+[download]   0.2% of    1.32MiB at  Unknown B/s ETA Unknown
+[download]   0.5% of    1.32MiB at    5.53MiB/s ETA 00:00  
+[download]   1.1% of    1.32MiB at    8.23MiB/s ETA 00:00
+[download]   2.3% of    1.32MiB at   13.21MiB/s ETA 00:00
+[download]   4.7% of    1.32MiB at   21.88MiB/s ETA 00:00
+[download]   9.4% of    1.32MiB at   30.59MiB/s ETA 00:00
+[download]  18.9% of    1.32MiB at   43.20MiB/s ETA 00:00
+[download]  37.9% of    1.32MiB at   69.49MiB/s ETA 00:00
+[download]  75.9% of    1.32MiB at    4.41MiB/s ETA 00:00
+[download] 100.0% of    1.32MiB at    5.76MiB/s ETA 00:00
+[download] 100% of    1.32MiB in 00:00:00 at 2.48MiB/s   
+                                                      
+[07:02:12]    Gemini gemini-3.8-flash (ключ 1): HTTP 504 — повторю через 45 с
+[07:02:34]    Gemini gemini-3.8-flash (ключ 2): HTTP 503 — повторю через 45 с
+[07:02:35]    Gemini gemini-3.5-flash (ключ 1): HTTP 503 — повторю через 45 с
+[07:03:06]    конкурент @mokievski: 180300 просм. — 🎓 <b>Разобрал пример</b> (16 в базе)
+
+[download]   0.1% of    1.40MiB at  Unknown B/s ETA Unknown
+[download]   0.2% of    1.40MiB at  Unknown B/s ETA Unknown
+[download]   0.5% of    1.40MiB at    5.50MiB/s ETA 00:00  
+[download]   1.0% of    1.40MiB at    8.46MiB/s ETA 00:00
+[download]   2.2% of    1.40MiB at   13.59MiB/s ETA 00:00
+[download]   4.4% of    1.40MiB at  276.52KiB/s ETA 00:04
+[download]   8.8% of    1.40MiB at  280.60KiB/s ETA 00:04
+[download]  17.8% of    1.40MiB at  375.32KiB/s ETA 00:03
+[download]  35.6% of    1.40MiB at  566.39KiB/s ETA 00:01
+[download]  71.2% of    1.40MiB at  906.82KiB/s ETA 00:00
+[download] 100.0% of    1.40MiB at    1.23MiB/s ETA 00:00
+[download] 100% of    1.40MiB in 00:00:02 at 639.18KiB/s 
+                                                        
+[07:03:52]    Gemini gemini-3.8-flash (ключ 1): HTTP 503 — повторю через 45 с
+[07:05:06]    Gemini gemini-3.8-flash (ключ 2): HTTP 504 — повторю через 45 с
+[07:05:39]    конкурент @mokievski: 123100 просм. — 🎓 <b>Разобрал пример</b> (17 в базе)
+[07:05:41]    Gemini gemini-3.8-flash (ключ 1): HTTP 429 — отдыхает 180 мин
+[07:06:22] 🧠 вкус «owner» обновлён (38 👍 / 19 👎):
+- Брать только истории с четкой завязкой, кульминацией и развязкой, без обрезанного начала и оборванного финала.
+- Текст хука обязан на 100% соответствовать видео — никаких предметов и событий, которых нет в кадре.
+- Следить за фокусом и лицом активного персонажа: переключать кадр на того, кто говорит или смеется, избегая хаотичной тряски.
+- Показывать главный предмет или действие целиком (экран телефона, ноутбук), при необходимости разворачивая видео во весь экран.
+- Категорически запрещены серый фон, серые рамки и зумирование кадра вместе с ними.
+- В игровых моментах (CS:GO) снизу обязательно показывать геймплей, а уменьшенные веб-камеры размещать сверху по бокам.
+- Исключать скучные и пассивные сюжеты без действия, а также моменты, где Колотай выпадает из кадра.
+- Выбирать динамичный контент: стрижки в эфире, жесткие предъявы, физические перформансы, пари и истории с неожиданной развязкой.
+[07:12:59] все записи и клипы разобраны — жду новый стрим
+[07:18:39] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[07:33:33] все записи и клипы разобраны — жду новый стрим
+[07:54:09] все записи и клипы разобраны — жду новый стрим
+[08:08:38] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[08:14:43] все записи и клипы разобраны — жду новый стрим
+[08:31:41] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[08:35:19] все записи и клипы разобраны — жду новый стрим
+[08:55:57] все записи и клипы разобраны — жду новый стрим
+[09:03:02] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[09:05:50] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[09:16:31] все записи и клипы разобраны — жду новый стрим
+[09:37:08] все записи и клипы разобраны — жду новый стрим
+[09:57:43] все записи и клипы разобраны — жду новый стрим
+[10:03:28] Telegram getUpdates: ConnectError: [Errno 104] Connection reset by peer
+[10:18:16] все записи и клипы разобраны — жду новый стрим
+[10:38:52] все записи и клипы разобраны — жду новый стрим
 
